@@ -164,8 +164,8 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 window.addEventListener('error',e=>{let p=document.getElementById('errorJuego');if(!p){p=document.createElement('div');p.id='errorJuego';p.style.cssText='position:absolute;z-index:99;left:12px;right:12px;top:12px;padding:12px;background:#5b1010;color:#fff;font:14px system-ui;border:2px solid #ff7777;border-radius:10px;white-space:pre-wrap';document.getElementById('juego').appendChild(p)}p.textContent='Error al cargar la escena 3D: '+(e.message||'error desconocido')+' (línea '+(e.lineno||'?')+')';});
 window.addEventListener('unhandledrejection',e=>{let p=document.getElementById('errorJuego');if(!p){p=document.createElement('div');p.id='errorJuego';p.style.cssText='position:absolute;z-index:99;left:12px;right:12px;top:12px;padding:12px;background:#5b1010;color:#fff;font:14px system-ui;border:2px solid #ff7777;border-radius:10px';document.getElementById('juego').appendChild(p)}p.textContent='Error 3D: '+String(e.reason)});
 const $=id=>document.getElementById(id), cont=$('juego');
-const R=new THREE.WebGLRenderer({antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));cont.prepend(R.domElement);
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.outputEncoding=THREE.sRGBEncoding;cont.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color('#e8785a');S.fog=new THREE.Fog('#e8785a',30,140);
 const C=new THREE.PerspectiveCamera(70,1,.1,300);
 let giroCamara=0,arrastreCamara=null;
@@ -256,6 +256,39 @@ for(let i=0;i<20;i++)edificio(tiposCiudad[i%tiposCiudad.length],i%2?1:-1,-18-i*1
  {const g=paisaje(new THREE.Group(),-900,-1);caja(34,3.5,15,'#b8c3cd',-16,1.7,-24,g);caja(36,.3,16,'#394b5d',-16,3.6,-24,g);for(let x=-29;x<0;x+=5)caja(3,1.4,.12,'#75b9d2',x,1.8,-16,g);caja(3,13,3,'#aab5c0',4,6.5,-30,g);caja(32,.08,8,'#34383e',-18,.02,-48,g);for(let x=-30;x<-4;x+=4)caja(.15,.03,.4,'#f5f1dc',x,.08,-48,g);const av=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,12,12),mat('#e7edf1'));av.rotation.x=Math.PI/2;av.position.set(-17,2,-39);g.add(av);caja(14,.15,2,'#d6dde5',-17,2,-39,g)}
  // Tren regional con locomotora y vagones en una vía paralela.
  {const g=paisaje(new THREE.Group(),-40,1);caja(3,.12,240,'#494b50',0,.03,-100,g);for(let z=15;z>-220;z-=3)caja(4,.12,.2,'#806b55',0,.12,z,g);for(const x of[-1.3,1.3])caja(.15,.16,240,'#aeb4bd',x,.22,-100,g);const tren=new THREE.Group();g.add(tren);for(let i=0;i<5;i++){const z=-i*8;caja(2.3,2.5,7,'#d94d3f',0,1.6,z,tren);caja(2.35,.25,7.1,'#344b68',0,.5,z,tren);for(const x of[-.75,.75])for(const zz of[-2,0,2])caja(.55,.8,.08,'#75b7d0',x,2,z+zz,tren);caja(2.35,.16,7.1,'#4a5260',0,2.9,z,tren)}g.userData.tren=tren}
+
+// Aviones comerciales que cruzan el cielo en distintas rutas.
+const aviones=[];
+function crearAvion(x,y,z,escala,velocidad){
+ const g=new THREE.Group();
+ const fus=caja(.72,.72,11,'#e8edf2',0,0,0,g);
+ caja(13,.22,2.5,'#dce5ed',0,-.08,-.4,g);
+ caja(3.8,.18,1.4,'#cbd5df',0,.1,4.3,g);
+ caja(.22,2.2,1.4,'#e8edf2',0,1.05,4.5,g);
+ caja(.16,1.35,1.1,'#dce5ed',0,.72,-4.7,g);
+ for(const x of[-1,1]){
+  caja(.95,.75,1.5,'#566273',x*2.25,-.38,-.1,g);
+  const motor=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,1.15,12),mat('#687789'));
+  motor.rotation.z=Math.PI/2;motor.position.set(x*2.25,-.35,-.1);g.add(motor);
+  for(let z=-3.5;z<=2.5;z+=1.25)caja(.08,.07,.08,'#34465b',x*.42,.4,z,g);
+ }
+ g.scale.setScalar(escala);g.position.set(x,y,z);g.rotation.y=.12;
+ g.userData={velocidad,origenY:y,fase:Math.random()*6.28};
+ S.add(g);aviones.push(g);return g;
+}
+crearAvion(-48,29,-145,.85,5.5);
+crearAvion(52,36,-285,1.05,-4.2);
+crearAvion(-62,25,-430,.72,3.8);
+// Nubes volumétricas ligeras: se oscurecen durante las tormentas.
+const nubes=[];
+for(let i=0;i<10;i++){
+ const nube=new THREE.Group();
+ for(let j=0;j<5;j++){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*2,10,8),new THREE.MeshLambertMaterial({color:'#dce5ef'}));
+  m.position.set((j-2)*3,Math.random()*1.5,Math.random()*2);m.scale.y=.55;nube.add(m);
+ }
+ nube.position.set((i%2?1:-1)*(25+(i%5)*12),23+(i%3)*3,-i*48-30);S.add(nube);nubes.push(nube);
+}
 
 // modelos
 const negro=pint('#121118',.1,.8),cromo=pint('#d8dbe4',.8,.25),vidrio=pint('#1a2440',.7,.08),traje=pint('#211c36',.2,.6),metalOscuro=pint('#30343d',.75,.38);
@@ -724,17 +757,35 @@ const farola=new THREE.SpotLight('#fff2c0',0,45,.5,.5);S.add(farola,farola.targe
 const n=500,gotas=new Float32Array(n*3);for(let i=0;i<n;i++)gotas.set([Math.random()*30-15,Math.random()*14,-Math.random()*40+6],i*3);
 const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(gotas,3));
 const lluvia=new THREE.Points(gg,new THREE.PointsMaterial({color:'#cfe0ff',size:.09,transparent:true,opacity:.8}));S.add(lluvia);
-// nombre, cielo, cercanía y alcance de la niebla, luz ambiente, sol, oscuro, lluvia
-const climas=[['Día','#8fcdf5',50,170,.95,1.3,0,0],['Atardecer','#e8785a',30,140,.85,1.1,0,0],['Noche','#0b0d24',20,110,.3,.15,1,0],['Lluvia','#56657a',20,90,.55,.4,1,1],['Niebla','#aeb4bf',6,55,.75,.4,1,0]];
-let tc=30,actual=-1;const cielo=new THREE.Color(),tiempo=document.createElement('div');tiempo.style.cssText='position:absolute;top:92px;left:16px;font-size:1rem;text-shadow:0 2px 4px #000;pointer-events:none';cont.insertBefore(tiempo,$('menu'));
-function clima(dt){tc+=dt;const i=Math.floor(tc/30)%5,[nom,col,a,b,amb,so,osc,llu]=climas[i],k=Math.min(1,dt*.8);
-if(i!==actual){actual=i;tiempo.textContent=nom+(osc?' · luces encendidas':'');bombillo.color.set(osc?'#ffe9a0':'#555566');disco.material.color.set(i===2?'#e8ecff':'#ffd873');disco.visible=i<3}
-cielo.set(col);S.background.lerp(cielo,k);S.fog.color.copy(S.background);S.fog.near+=(a-S.fog.near)*k;S.fog.far+=(b-S.fog.far)*k;
-S.children[0].intensity+=(amb-S.children[0].intensity)*k;sol.intensity+=(so-sol.intensity)*k;
-for(const l of luces)l.visible=!!osc;const x=moto.position.x;farola.intensity=osc?2.2:0;farola.position.set(x,1.4,-1);farola.target.position.set(x,0,-16);rayo.visible=!!osc;rayo.position.set(x,.07,-6);
-lluvia.visible=!!llu;if(llu){for(let j=1;j<n*3;j+=3){gotas[j]-=18*dt;if(gotas[j]<0)gotas[j]=14}gg.attributes.position.needsUpdate=true}}
+// Climas con cambios aleatorios: día, atardecer, noche, lluvia, niebla y tormenta.
+const climas=[['Día','#8fcdf5',50,170,.95,1.3,0,0],['Atardecer','#e8785a',30,140,.85,1.1,0,0],['Noche','#0b0d24',20,110,.3,.15,1,0],['Lluvia','#56657a',20,90,.55,.4,1,1],['Niebla','#aeb4bf',6,55,.75,.4,1,0],['Tormenta','#303b50',12,75,.38,.22,1,1]];
+let tc=0,cambioClima=20+Math.random()*18,climaIndex=0,actual=-1,proximoRayo=3+Math.random()*5,flash=0;
+const cielo=new THREE.Color(),tiempo=document.createElement('div');
+tiempo.style.cssText='position:absolute;top:92px;left:16px;font-size:1rem;text-shadow:0 2px 4px #000;pointer-events:none;z-index:3';
+cont.insertBefore(tiempo,$('menu'));
+const luzRelampago=new THREE.PointLight('#dceaff',0,95,2);luzRelampago.position.set(0,28,-28);S.add(luzRelampago);
+const pantallaRayo=document.createElement('div');
+pantallaRayo.style.cssText='position:absolute;inset:0;z-index:1;pointer-events:none;background:#dceaff;opacity:0';
+cont.appendChild(pantallaRayo);
+function clima(dt){
+ tc+=dt;
+ if(tc>=cambioClima){tc=0;cambioClima=22+Math.random()*28;let siguiente;do{siguiente=Math.floor(Math.random()*climas.length)}while(siguiente===climaIndex);climaIndex=siguiente}
+ const i=climaIndex,[nom,col,a,b,amb,so,osc,llu]=climas[i],k=Math.min(1,dt*.8);
+ if(i!==actual){actual=i;tiempo.textContent=nom+(osc?' · luces encendidas':'');bombillo.color.set(osc?'#ffe9a0':'#555566');disco.material.color.set(i===2?'#e8ecff':'#ffd873');disco.visible=i<3}
+ cielo.set(col);S.background.lerp(cielo,k);S.fog.color.copy(S.background);S.fog.near+=(a-S.fog.near)*k;S.fog.far+=(b-S.fog.far)*k;
+ S.children[0].intensity+=(amb-S.children[0].intensity)*k;sol.intensity+=(so-sol.intensity)*k;
+ for(const l of luces)l.visible=!!osc;
+ const x=moto.position.x;farola.intensity=osc?2.2:0;farola.position.set(x,1.4,-1);farola.target.position.set(x,0,-16);rayo.visible=!!osc;rayo.position.set(x,.07,-6);
+ lluvia.visible=!!llu;
+ const tormenta=i===5;
+ for(const nube of nubes)nube.children.forEach(m=>m.material.color.set(tormenta?'#4a5364':i===3?'#8795a8':'#dce5ef'));
+ if(llu){for(let j=1;j<n*3;j+=3){gotas[j]-=(tormenta?27:18)*dt;if(gotas[j]<0)gotas[j]=14}gg.attributes.position.needsUpdate=true}
+ if(tormenta){proximoRayo-=dt;if(proximoRayo<=0){flash=.16;proximoRayo=3+Math.random()*6;luzRelampago.intensity=7+Math.random()*8}}
+ if(flash>0){flash-=dt;luzRelampago.intensity=Math.max(0,flash*55);pantallaRayo.style.opacity=String(Math.max(0,Math.min(.32,flash*1.8)))}else{luzRelampago.intensity=0;pantallaRayo.style.opacity='0'}
+}
 const reloj=new THREE.Clock();
 (function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(reloj.getDelta(),.05);
+for(const av of aviones){av.position.x+=av.userData.velocidad*dt;if(av.position.x>78)av.position.x=-78;if(av.position.x< -78)av.position.x=78;av.position.y=av.userData.origenY+Math.sin(performance.now()*.00035+av.userData.fase)*.45;av.rotation.z=Math.sin(performance.now()*.0002+av.userData.fase)*.018}
 let paso=0;
 if(vivo){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const velocidadModo=modoLibreActivo?800:velocidadMaxima;const meta=fre?0:turbo?velocidadModo*1.25/5:ace?velocidadModo/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
