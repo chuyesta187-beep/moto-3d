@@ -373,7 +373,7 @@ sol.castShadow=true;sol.intensity=1.3;sol.shadow.mapSize.set(2048,2048);
 Object.assign(sol.shadow.camera,{left:-15,right:15,top:30,bottom:-30});sol.position.set(-8,18,6);sol.target.position.set(0,0,-18);S.add(sol.target);
 S.children[0].intensity=.85;carretera.receiveShadow=true;
 for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(new THREE.Vector3(desvioCarretera(z)+lado*6.05,.12,z));const borde=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos),120,.055,6,false),mat('#cfd2da'));S.add(borde);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',lado*6.4,.35,-i*6))}
-let vivo=false,dist=0,vel=0,dir=0,record=0,monedas=0,velocidadMaxima=50,modoMundo=false;
+let vivo=false,dist=0,vel=0,dir=0,record=0,monedas=0,velocidadMaxima=340,modoMundo=false;
 try{record=+localStorage.getItem('moto-record')||0;monedas=+localStorage.getItem('moto-monedas')||0;localStorage.removeItem('moto-nivel-velocidad');localStorage.removeItem('moto-modelo');localStorage.removeItem('moto-nmas')}catch(e){}
 $('monedas').textContent='🪙 '+monedas;
 function pintarMoto(){const paleta=['#00d957','#00ff70'];moto.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(!m||!m.color)continue;const h='#'+m.color.getHexString();if(['#00d957','#00ff70'].includes(h))m.color.set(paleta[h==='#00d957'?0:1]);}});}pintarMoto();
