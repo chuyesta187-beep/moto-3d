@@ -102,7 +102,7 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 <button id="son" style="position:absolute;top:58px;left:16px;padding:8px 14px;border-radius:30px;border:2px solid #fff;background:#1b1230b0;color:#fff;font:.9rem 'Racing Sans One',Impact,sans-serif;z-index:2">Sonido: sí</button>
 <button class="ctl" id="pit" style="right:128px;bottom:126px"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><path d="M17 39h16l31-18v54L33 57H17zM33 57l6 19h14l-8-14M73 35q12 13 0 26M80 26q21 22 0 44"/></svg><b>Pitar</b></button>
 <button class="ctl" id="pic" style="left:20px;bottom:126px"><svg class="control-icon bike" viewBox="0 0 96 96" aria-hidden="true"><circle cx="23" cy="67" r="13"/><circle cx="72" cy="67" r="13"/><path d="m23 67 17-22 15 22H23l17-22 17-1 15 23M40 45l-7-9h15M54 45l9-12 8 1M44 33l-7-8 14-3 8 8-5 8M63 33l9-8 8 2"/></svg><b>Picar</b></button>
-<div id="menu"><h1>Moto 3D</h1><p id="msg">Esquiva los carros. Mantén presionado Acelerar para avanzar. Juega en horizontal. Teclado: flechas y barra espaciadora para el turbo.</p><button id="go">Arrancar</button><button id="abrirGarage" style="font:1.1rem system-ui;padding:11px 25px;border:0;border-radius:30px;background:#263b58;color:white">Garaje de mejoras</button></div><div id="garage"><h2>GARAJE</h2><p>Velocidad máxima: <strong id="velGaraje">50 km/h</strong></p><p>Próxima mejora: <strong id="precioMejora">50.000</strong> monedas</p><button id="mejorarVelocidad">Comprar mejora</button><p id="nivelGaraje">Nivel 0</p><button class="secondary" id="cerrarGarage">Volver</button></div>
+<div id="menu"><h1>Moto 3D</h1><p id="msg">Esquiva los carros. Mantén presionado Acelerar para avanzar. Juega en horizontal. Teclado: flechas y barra espaciadora para el turbo.</p><button id="go">Arrancar</button><button id="mundoAbierto" style="font:1.1rem system-ui;padding:11px 25px;border:0;border-radius:30px;background:#168b72;color:white">Mundo abierto</button><button id="abrirGarage" style="font:1.1rem system-ui;padding:11px 25px;border:0;border-radius:30px;background:#263b58;color:white">Garaje de mejoras</button></div><div id="garage"><h2>GARAJE</h2><p>Velocidad máxima: <strong id="velGaraje">50 km/h</strong></p><p>Próxima mejora: <strong id="precioMejora">50.000</strong> monedas</p><button id="mejorarVelocidad">Comprar mejora</button><p id="nivelGaraje">Nivel 0</p><p>Modelos disponibles</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button id="motoStreet">Street X</button><button id="motoRacing">Racing R</button><button id="motoNmas">NMAS+ · 700.000</button></div><p id="estadoMoto">Street X seleccionada</p><button class="secondary" id="cerrarGarage">Volver</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -368,11 +368,11 @@ sol.castShadow=true;sol.intensity=1.3;sol.shadow.mapSize.set(2048,2048);
 Object.assign(sol.shadow.camera,{left:-15,right:15,top:30,bottom:-30});sol.position.set(-8,18,6);sol.target.position.set(0,0,-18);S.add(sol.target);
 S.children[0].intensity=.85;carretera.receiveShadow=true;
 for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(new THREE.Vector3(desvioCarretera(z)+lado*6.05,.12,z));const borde=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos),120,.055,6,false),mat('#cfd2da'));S.add(borde);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',lado*6.4,.35,-i*6))}
-let vivo=false,dist=0,vel=0,dir=0,record=0,monedas=0,velocidadMaxima=50,nivelVelocidad=0;
-try{record=+localStorage.getItem('moto-record')||0;monedas=+localStorage.getItem('moto-monedas')||0;nivelVelocidad=+localStorage.getItem('moto-nivel-velocidad')||0;velocidadMaxima=50+nivelVelocidad*10}catch(e){}
+let vivo=false,dist=0,vel=0,dir=0,record=0,monedas=0,velocidadMaxima=50,nivelVelocidad=0,modoMundo=false,motoSeleccionada='street',nmasDesbloqueada=false;
+try{record=+localStorage.getItem('moto-record')||0;monedas=+localStorage.getItem('moto-monedas')||0;nivelVelocidad=+localStorage.getItem('moto-nivel-velocidad')||0;velocidadMaxima=50+nivelVelocidad*10;motoSeleccionada=localStorage.getItem('moto-modelo')||'street';nmasDesbloqueada=localStorage.getItem('moto-nmas')==='1'}catch(e){}
 $('monedas').textContent='🪙 '+monedas;
 const precioMejora=()=>50000*(nivelVelocidad+1);function actualizarGaraje(){$('velGaraje').textContent=velocidadMaxima+' km/h';$('precioMejora').textContent=precioMejora().toLocaleString('es-CO');$('nivelGaraje').textContent='Nivel '+nivelVelocidad;$('mejorarVelocidad').disabled=monedas<precioMejora();$('mejorarVelocidad').style.opacity=monedas<precioMejora()?.5:1;}actualizarGaraje();
-$('abrirGarage').onclick=()=>{actualizarGaraje();$('garage').style.display='flex'};$('cerrarGarage').onclick=()=>{$('garage').style.display='none'};$('mejorarVelocidad').onclick=()=>{const costo=precioMejora();if(monedas<costo)return;monedas-=costo;nivelVelocidad++;velocidadMaxima=50+nivelVelocidad*10;try{localStorage.setItem('moto-monedas',monedas);localStorage.setItem('moto-nivel-velocidad',nivelVelocidad)}catch(e){}$('monedas').textContent='🪙 '+monedas;actualizarGaraje();};
+function pintarMoto(tipo){const paleta=tipo==='racing'?['#168cff','#65c7ff']:tipo==='nmas'?['#f0b629','#fff0a0']:['#00d957','#00ff70'];moto.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(!m||!m.color)continue;const h='#'+m.color.getHexString();if(['#00d957','#00ff70'].includes(h))m.color.set(paleta[h==='#00d957'?0:1]);}});motoSeleccionada=tipo;try{localStorage.setItem('moto-modelo',tipo)}catch(e){}$('estadoMoto').textContent=(tipo==='nmas'?'NMAS+':tipo==='racing'?'Racing R':'Street X')+' seleccionada';}\npintarMoto(motoSeleccionada);$('motoStreet').onclick=()=>pintarMoto('street');$('motoRacing').onclick=()=>pintarMoto('racing');$('motoNmas').onclick=()=>{if(!nmasDesbloqueada){if(monedas<700000){$('estadoMoto').textContent='Necesitas 700.000 monedas para desbloquear NMAS+';return}monedas-=700000;nmasDesbloqueada=true;try{localStorage.setItem('moto-monedas',monedas);localStorage.setItem('moto-nmas','1')}catch(e){}$('monedas').textContent='🪙 '+monedas;}pintarMoto('nmas');actualizarGaraje();};$('abrirGarage').onclick=()=>{actualizarGaraje();$('garage').style.display='flex'};$('cerrarGarage').onclick=()=>{$('garage').style.display='none'};$('mejorarVelocidad').onclick=()=>{const costo=precioMejora();if(monedas<costo)return;monedas-=costo;nivelVelocidad++;velocidadMaxima=50+nivelVelocidad*10;try{localStorage.setItem('moto-monedas',monedas);localStorage.setItem('moto-nivel-velocidad',nivelVelocidad)}catch(e){}$('monedas').textContent='🪙 '+monedas;actualizarGaraje();};
 const filas=[];let libre=1,ace=0,fre=0,tur=0,carga=3;
 function poner(f){libre=Math.max(0,Math.min(2,libre+(Math.random()*3|0)-1));
 [0,1,2].filter(l=>l!==libre).forEach((l,j)=>f.c[j].position.x=[-4,0,4][l]+desvioCarretera(f.z))}
@@ -523,7 +523,7 @@ for(const z of[-c.userData.L-.16,c.userData.L+.16])bloque(.3,.22,.1,luz('#ffb000
 const viento=[];for(let i=0;i<40;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,4),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.35}));
 l.position.set((i%2?1:-1)*(3+Math.random()*6),.5+Math.random()*5,-Math.random()*60);S.add(l);viento.push(l)}
 reiniciar();
-$('go').onclick=()=>{audio();caida=-9;turno=10;pat.visible=false;destino=0;pique=3;sem.position.z=-220;reloj2=0;poli.visible=false;multas=0;aviso.textContent='';reiniciar();vivo=true;$('menu').style.display='none'};
+function iniciarPartida(abierto){modoMundo=!!abierto;audio();caida=-9;turno=10;pat.visible=false;destino=0;pique=3;sem.position.z=-220;reloj2=0;poli.visible=false;multas=0;aviso.textContent='';reiniciar();carros.forEach(c=>c.visible=!modoMundo);peatones.forEach(g=>g.visible=!modoMundo);focos.forEach(f=>f.visible=!modoMundo);sem.visible=!modoMundo;vivo=true;$('msg').textContent=modoMundo?'Mundo abierto: conduce libremente.':'Esquiva el tráfico y evita a la policía.';$('menu').style.display='none'}$('go').onclick=()=>iniciarPartida(false);$('mundoAbierto').onclick=()=>iniciarPartida(true);
 for(const[id,d]of[['izq',-1],['der',1]]){const b=$(id);b.oncontextmenu=e=>e.preventDefault();b.onpointerdown=e=>{navigator.vibrate&&navigator.vibrate(12);b.setPointerCapture(e.pointerId);dir=d};b.onpointerup=b.onpointercancel=()=>{if(dir===d)dir=0}}
 for(const[id,f]of[['ace',v=>ace=v],['fre',v=>fre=v],['tur',v=>tur=v]]){const b=$(id);b.oncontextmenu=e=>e.preventDefault();
 b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);f(1)};b.onpointerup=b.onpointercancel=()=>f(0)}
@@ -662,18 +662,18 @@ for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68
 const X=[-4,0,4];
 reloj2+=dt;const fase=reloj2%12;estado=fase<6?0:fase<7.5?1:2;
 const antes=sem.position.z;sem.position.z+=paso*1.2;
-if(antes<0&&sem.position.z>=0&&estado===2&&!poli.visible){poli.visible=true;poli.position.set(Math.abs(moto.position.x)>1?0:4,0,16);huida=0;persec=0;decir('¡Te pasaste el rojo! La policía te va a detener')}
+if(!modoMundo&&antes<0&&sem.position.z>=0&&estado===2&&!poli.visible){poli.visible=true;poli.position.set(Math.abs(moto.position.x)>1?0:4,0,16);huida=0;persec=0;decir('¡Te pasaste el rojo! La policía te va a detener')}
 if(sem.position.z>20){sem.position.z=-260;reloj2=Math.random()*5}
 focos.forEach((f,i)=>f.material.color.set(2-i===estado?['#22e06b','#ffd21f','#ff2a2a'][estado]:'#2a2a30'));
 peatones.forEach((g,i)=>{const k=estado===2?Math.max(0,Math.min(1,(fase-7.6-i*.45)/3.4)):0,d=i%2?-1:1;
 g.position.x=d*(-6.4+12.8*k)+(k?0:i*.3);g.position.y=k>0&&k<1?Math.abs(Math.sin(k*40))*.1:0;
-if(vivo&&vel>2&&Math.abs(sem.position.z-1.6)<1&&Math.abs(g.position.x-moto.position.x)<.8){chocar();$('msg').textContent='Atropellaste a un peatón. En el semáforo en rojo, frena y déjalos pasar.'}});
-if(poli.visible){poli.position.z+=((huida<0?-60:.5)-poli.position.z)*Math.min(1,dt*(huida<0?.8:1.5));
+if(!modoMundo&&vivo&&vel>2&&Math.abs(sem.position.z-1.6)<1&&Math.abs(g.position.x-moto.position.x)<.8){chocar();$('msg').textContent='Atropellaste a un peatón. En el semáforo en rojo, frena y déjalos pasar.'}});
+if(!modoMundo&&poli.visible){poli.position.z+=((huida<0?-60:.5)-poli.position.z)*Math.min(1,dt*(huida<0?.8:1.5));
 if(huida>=0){persec+=dt;if(vel>=52&&persec>2.5){huida=-1;decir('¡Escapaste de la policía! ¡Buena aceleración!')}else if(persec>5&&caida<=0)arrestar()}
 else if(poli.position.z<-40)poli.visible=false}
 // patrulla por el carril: hay que hacerle espacio
 // La policía solo aparece si cruzas el semáforo cuando está en rojo.
-if(pat.visible){pat.position.z-=9*dt;if(pat.position.z<-90)pat.visible=false}
+if(!modoMundo&&pat.visible){pat.position.z-=9*dt;if(pat.position.z<-90)pat.visible=false}
 // la policía no atraviesa carros
 for(const pol of[poli,pat])if(pol.visible)for(const c of carros){const u=c.userData,q=pol.position,dz=c.position.z-q.z,gap=u.L+2.2;
 if(Math.abs(c.position.x-q.x)>1.9)continue;
@@ -699,7 +699,7 @@ if(p.z<-30&&!carros.some(o=>o!==c&&(o.userData.carril===l||o.userData.sig===l)&&
 else{u.espera-=dt;if(u.espera<0){const objetivo=X[u.sig]+desvioCarretera(p.z),d=objetivo-p.x;p.x+=Math.sign(d)*Math.min(Math.abs(d),3.5*dt);if(Math.abs(d)<.05){p.x=objetivo;u.carril=u.sig;u.sig=null}}}
 const lado=u.sig===null?0:Math.sign(u.sig-u.carril),enc=Math.floor(performance.now()/300)%2===0;
 u.izq.visible=lado<0&&enc;u.der.visible=lado>0&&enc;
-const dx=moto.position.x-p.x;if(vivo&&Math.abs(p.z)<u.L+.5&&Math.abs(dx)<1.2){
+const dx=moto.position.x-p.x;if(!modoMundo&&vivo&&Math.abs(p.z)<u.L+.5&&Math.abs(dx)<1.2){
 if(vel>28)chocar();else{if(performance.now()-ultimoGolpe>400){ultimoGolpe=performance.now();golpe(.3,.2)}if(p.z<.3-u.L){p.z=-u.L-1.1;vel*=.3}else moto.position.x=p.x+(dx<0?-1.2:1.2)}}}}
 const rap=vivo?Math.max(0,(vel-14)/38):0;
 for(const l of viento){l.visible=rap>.25;l.scale.z=.5+rap*2}
