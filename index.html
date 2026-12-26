@@ -240,7 +240,7 @@ const disco=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMa
 // Túneles curvos mejorados, con bóveda, iluminación y paredes continuas.
  const tuneles=[];
  for(let i=0;i<3;i++){const g=new THREE.Group();g.position.z=-1000-i*1000;g.position.x=desvioCarretera(g.position.z-75);const piedra=mat('#343746'),metal=mat('#687080');
- for(let z=-5;z>=-145;z-=10){const x=desvioCarretera(g.position.z+z)-g.position.x;const techo=new THREE.Mesh(new THREE.BoxGeometry(12.4,1.05,10.4),mat('#090d18'));techo.position.set(x,6.15,z);g.add(techo);
+ for(let z=-5;z>=-145;z-=10){const x=desvioCarretera(g.position.z+z)-g.position.x;const techoGeo=new THREE.CylinderGeometry(5.95,5.95,10.4,24,1,true,0,Math.PI);techoGeo.rotateX(Math.PI/2);const techo=new THREE.Mesh(techoGeo,new THREE.MeshStandardMaterial({color:'#101522',metalness:.32,roughness:.78,side:THREE.DoubleSide}));techo.position.set(x,.25,z);g.add(techo);
  for(const lado of[-1,1]){const pared=new THREE.Mesh(new THREE.BoxGeometry(.5,6.1,10.4),piedra);pared.position.set(x+lado*6.05,3,z);g.add(pared);const guia=new THREE.Mesh(new THREE.BoxGeometry(.1,.18,10.2),new THREE.MeshBasicMaterial({color:lado===-1?'#f3d477':'#dce7ff'}));guia.position.set(x+lado*5.76,.2,z);g.add(guia)}
  const pts=[];for(let j=0;j<=24;j++){const q=Math.PI*j/24;pts.push(new THREE.Vector3(x+Math.cos(q)*5.95,.25+Math.sin(q)*5.75,z))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.16,6,false),metal));
  const foco=new THREE.Mesh(new THREE.BoxGeometry(.8,.13,1.2),new THREE.MeshBasicMaterial({color:'#ffe2a0'}));foco.position.set(x,5.65,z);g.add(foco);const luzTunel=new THREE.PointLight('#d8bd8b',.65,15,2);luzTunel.position.set(x,5.05,z);g.add(luzTunel)}
@@ -328,6 +328,8 @@ function crearAvion(x,y,z,escala,velocidad){
 crearAvion(-48,29,-145,.85,5.5);
 crearAvion(52,36,-285,1.05,-4.2);
 crearAvion(-62,25,-430,.72,3.8);
+crearAvion(68,43,-560,.92,-5.1);
+crearAvion(-72,34,-690,.78,4.6);
 // Nubes volumétricas ligeras: se oscurecen durante las tormentas.
 const nubes=[];
 for(let i=0;i<10;i++){
@@ -838,7 +840,7 @@ const n=500,gotas=new Float32Array(n*3);for(let i=0;i<n;i++)gotas.set([Math.rand
 const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(gotas,3));
 const lluvia=new THREE.Points(gg,new THREE.PointsMaterial({color:'#cfe0ff',size:.09,transparent:true,opacity:.8}));S.add(lluvia);
 // Climas con cambios aleatorios: día, atardecer, noche, lluvia, niebla y tormenta.
-const climas=[['Día','#8fcdf5',50,170,.95,1.3,0,0],['Atardecer','#e8785a',30,140,.85,1.1,0,0],['Noche','#0b0d24',20,110,.3,.15,1,0],['Lluvia','#56657a',20,90,.55,.4,1,1],['Niebla','#aeb4bf',6,55,.75,.4,1,0],['Tormenta','#303b50',12,75,.38,.22,1,1]];
+const climas=[['Día despejado','#8fcdf5',55,180,1.05,1.35,0,0,0],['Amanecer','#e9a17c',35,145,.9,1.05,0,0,0],['Atardecer','#e8785a',30,140,.85,1.1,0,0,0],['Nublado','#68788d',24,115,.7,.55,0,0,0],['Noche','#0b0d24',20,110,.3,.15,1,0,0],['Llovizna','#667b91',22,105,.62,.48,1,1,0],['Lluvia intensa','#354c67',16,85,.48,.3,1,1,1],['Niebla densa','#aeb4bf',5,42,.72,.32,1,0,0],['Tormenta eléctrica','#202b40',10,68,.34,.18,1,1,2]];
 let tc=0,cambioClima=20+Math.random()*18,climaIndex=0,actual=-1,proximoRayo=3+Math.random()*5,flash=0;
 const cielo=new THREE.Color(),tiempo=document.createElement('div');
 tiempo.style.cssText='position:absolute;top:92px;left:16px;font-size:1rem;text-shadow:0 2px 4px #000;pointer-events:none;z-index:3';
@@ -849,23 +851,23 @@ pantallaRayo.style.cssText='position:absolute;inset:0;z-index:1;pointer-events:n
 cont.appendChild(pantallaRayo);
 function clima(dt){
  tc+=dt;
- if(tc>=cambioClima){tc=0;cambioClima=22+Math.random()*28;let siguiente;do{siguiente=Math.floor(Math.random()*climas.length)}while(siguiente===climaIndex);climaIndex=siguiente}
- const i=climaIndex,[nom,col,a,b,amb,so,osc,llu]=climas[i],k=Math.min(1,dt*.8);
+ if(tc>=cambioClima){tc=0;cambioClima=32+Math.random()*38;let siguiente;do{siguiente=Math.floor(Math.random()*climas.length)}while(siguiente===climaIndex);climaIndex=siguiente}
+ const i=climaIndex,[nom,col,a,b,amb,so,osc,llu,intensidad]=climas[i],k=Math.min(1,dt*.8);
  if(i!==actual){actual=i;tiempo.textContent=nom+(osc?' · luces encendidas':'');bombillo.color.set(osc?'#ffe9a0':'#555566');disco.material.color.set(i===2?'#e8ecff':'#ffd873');disco.visible=i<3}
  cielo.set(col);S.background.lerp(cielo,k);S.fog.color.copy(S.background);S.fog.near+=(a-S.fog.near)*k;S.fog.far+=(b-S.fog.far)*k;
  S.children[0].intensity+=(amb-S.children[0].intensity)*k;sol.intensity+=(so-sol.intensity)*k;
  for(const l of luces)l.visible=!!osc;
  const x=moto.position.x;farola.intensity=osc?2.2:0;farola.position.set(x,1.4,-1);farola.target.position.set(x,0,-16);rayo.visible=!!osc;rayo.position.set(x,.07,-6);
  lluvia.visible=!!llu;
- const tormenta=i===5;
- for(const nube of nubes)nube.children.forEach(m=>m.material.color.set(tormenta?'#4a5364':i===3?'#8795a8':'#dce5ef'));
- if(llu){for(let j=1;j<n*3;j+=3){gotas[j]-=(tormenta?27:18)*dt;if(gotas[j]<0)gotas[j]=14}gg.attributes.position.needsUpdate=true}
+ const tormenta=i===8,precipitacion=intensidad||0;
+ for(const nube of nubes)nube.children.forEach(m=>m.material.color.set(tormenta?'#30394b':(i===6||i===7)?'#626d7d':i===5?'#8795a8':'#dce5ef'));
+ if(llu){for(let j=1;j<n*3;j+=3){gotas[j]-=(precipitacion===2?38:precipitacion===1?29:18)*dt;gotas[j-1]-=(precipitacion===2?3.5:1.2)*dt;if(gotas[j]<0){gotas[j]=14;gotas[j-1]=Math.random()*30-15}}gg.attributes.position.needsUpdate=true;lluvia.material.size=precipitacion===2?.15:precipitacion===1?.12:.09;lluvia.material.opacity=precipitacion===2?.95:precipitacion===1?.88:.68}
  if(tormenta){proximoRayo-=dt;if(proximoRayo<=0){flash=.16;proximoRayo=3+Math.random()*6;luzRelampago.intensity=7+Math.random()*8}}
  if(flash>0){flash-=dt;luzRelampago.intensity=Math.max(0,flash*55);pantallaRayo.style.opacity=String(Math.max(0,Math.min(.32,flash*1.8)))}else{luzRelampago.intensity=0;pantallaRayo.style.opacity='0'}
 }
 const reloj=new THREE.Clock();
 (function ciclo(){requestAnimationFrame(ciclo);const dt=pausado?0:Math.min(reloj.getDelta(),.05);
-for(const av of aviones){av.position.x+=av.userData.velocidad*dt;if(av.position.x>78)av.position.x=-78;if(av.position.x< -78)av.position.x=78;av.position.y=av.userData.origenY+Math.sin(performance.now()*.00035+av.userData.fase)*.45;av.rotation.z=Math.sin(performance.now()*.0002+av.userData.fase)*.018}
+for(const av of aviones){av.position.x+=av.userData.velocidad*dt;if(av.position.x>82)av.position.x=-82;if(av.position.x< -82)av.position.x=82;av.position.y=av.userData.origenY+Math.sin(performance.now()*.00035+av.userData.fase)*.55;av.rotation.z=Math.sin(performance.now()*.0002+av.userData.fase)*.018;av.rotation.y=.12+Math.sin(performance.now()*.00012+av.userData.fase)*.035}
 let paso=0;
 if(vivo&&!pausado){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const velocidadModo=modoLibreActivo?800:velocidadMaxima;const meta=fre?0:turbo?velocidadModo*1.25/5:(ace||cruceroActivo)?velocidadModo/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
