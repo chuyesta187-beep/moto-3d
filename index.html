@@ -233,6 +233,7 @@ function edificio(tipo,lado,z){
  g.userData.lado=lado;g.userData.separacion=24+Math.abs(g.position.x-desvioCarretera(z))-15;
  S.add(g);moviles.push(g);
 }
+const pint=(c,m=.45,r=.25)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 // Ciclorutas laterales y ciclistas NPC.
  const ciclorutas=[];
  for(const lado of[-1,1]){const geo=new THREE.PlaneGeometry(2.5,300,1,120),pos=geo.attributes.position;for(let j=0;j<pos.count;j++){const z=-pos.getY(j);pos.setX(j,pos.getX(j)+lado*8.35+curvaX(z)-curvaX(120))}geo.computeVertexNormals();const pista=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#477b72'}));pista.rotation.x=-Math.PI/2;pista.position.set(0,-.035,-120);S.add(pista);ciclorutas.push(pista)}
@@ -245,7 +246,6 @@ function edificio(tipo,lado,z){
  const tiposCiudad=['casa','tienda','hotel','civil','casa','tienda','civil','hotel'];
 for(let i=0;i<20;i++)edificio(tiposCiudad[i%tiposCiudad.length],i%2?1:-1,-18-i*13);
 // modelos
-const pint=(c,m=.45,r=.25)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const negro=pint('#121118',.1,.8),cromo=pint('#d8dbe4',.8,.25),vidrio=pint('#1a2440',.7,.08),traje=pint('#211c36',.2,.6),metalOscuro=pint('#30343d',.75,.38);
 const luz=c=>new THREE.MeshBasicMaterial({color:c});
 function pieza(geo,m,x,y,z,p){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
