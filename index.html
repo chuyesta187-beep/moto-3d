@@ -164,8 +164,8 @@ function edificio(tipo,lado,z){
  }else{
   caja(1.5,2.3,.12,'#6c7783',0,1.15,2.58,g);
  }
- g.position.set(lado*(15+Math.random()*3)+desvioCarretera(z),0,z);
- g.userData.lado=lado;g.userData.separacion=Math.abs(g.position.x-desvioCarretera(z));
+ g.position.set(lado*(24+Math.random()*5)+desvioCarretera(z),0,z);
+ g.userData.lado=lado;g.userData.separacion=24+Math.abs(g.position.x-desvioCarretera(z))-15;
  S.add(g);moviles.push(g);
 }
 const tiposCiudad=['casa','tienda','hotel','civil','casa','tienda','civil','hotel'];
