@@ -226,11 +226,12 @@ perfil([[-1.05,.75],[-1.1,1.25,-.6,1.3],[-.2,1.15],[.25,.95],[.3,.55],[-.6,.45],
 perfil([[.1,.95],[.6,1.05],[1.15,1.25],[1,.95,.45,.78],[.1,.95]],.34,rojo,moto,.07);
 perfil([[-.85,1.25],[-.65,1.55,-.35,1.5],[-.45,1.25]],.3,vidrio,moto,.04);
 bloque(.4,.3,.6,negro,0,.6,-.05,moto);
-for(const x of[-.14,.14]){tubo([x,.45,-.85],[x,1.15,-.6],.045,cromo,moto);tubo([x,.45,.8],[x,.75,.15],.055,negro,moto)}
+for(const x of[-.14,.14]){tubo([x,.45,-.85],[x,1.15,-.6],.045,cromo,moto)}
 tubo([.28,.55,.25],[.3,.72,1.05],.09,cromo,moto);
-const manubrio=new THREE.Group();manubrio.position.set(0,1.18,-.55);moto.add(manubrio);
+const manubrio=new THREE.Group();manubrio.position.set(0,.73,-1.35);direccionDelantera.add(manubrio);
 tubo([-.45,0,0],[.45,0,0],.035,negro,manubrio);
 for(const x of[-1,1]){tubo([x*.4,0,0],[x*.62,.025,-.015],.055,negro,manubrio);tubo([x*.27,0,0],[x*.52,-.13,-.02],.018,metalOscuro,manubrio)}
+for(const x of[-1,1])tubo([x*.14,0,0],[x*.14,.3,-.65],.055,negro,direccionDelantera);
 bloque(.22,.08,.05,luz('#ff2a2a'),0,1.17,1.2,moto);
 for(const x of[-.24,.24]){tubo([x,.95,-.75],[x,.6,.1],.05,grafito,moto);tubo([x,1,.2],[x,1.2,1],.04,grafito,moto);
 tubo([x*1.6,1.2,-.6],[x*2.1,1.35,-.65],.02,negro,moto);bloque(.14,.09,.05,grafito,x*2.2,1.37,-.66,moto);bloque(.08,.06,.04,luz('#ffb000'),x*.8,1.02,1.18,moto)}
@@ -653,7 +654,6 @@ giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
 moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
 moto.rotation.z+=(-giro*.12-moto.rotation.z)*Math.min(1,dt*10);
 // El manubrio y la rueda delantera giran juntos al dirigir la moto.
-manubrio.rotation.y+=(giro*.48-manubrio.rotation.y)*Math.min(1,dt*12);
 direccionDelantera.rotation.y+=(giro*.38-direccionDelantera.rotation.y)*Math.min(1,dt*12);
 for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
