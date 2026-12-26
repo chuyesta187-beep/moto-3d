@@ -189,26 +189,26 @@ caja(200,.1,300,'#3f6b4f',0,-.2,-120);
 
 const disco=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMaterial({color:'#ffd873',fog:false}));disco.position.set(0,12,-200);S.add(disco);
 // Túneles largos: interior oscuro, techo continuo y luces tenues espaciadas.
-// Túneles decorativos fuera de la calzada: largos y separados aproximadamente 1 km.
+// Túneles largos sobre la carretera: techo alto, laterales amplios y calzada libre para atravesarlos.
 const tuneles=[];
 for(let i=0;i<3;i++){
  const g=new THREE.Group();
- g.position.z=-667-i*667;
- g.position.x=desvioCarretera(g.position.z-70)+(i%2===0?-19:19);
+ g.position.z=-1000-i*1000;
+ g.position.x=desvioCarretera(g.position.z-75);
  const piedra=mat('#303342'),bordeTunel=mat('#55596a'),interior=mat('#080b14');
- const forma=[];for(let j=0;j<=40;j++){const a=Math.PI*j/40;forma.push(new THREE.Vector3(Math.cos(a)*6.12,Math.sin(a)*6.05,0))}
- const techo=new THREE.Mesh(new THREE.BoxGeometry(12.3,1.15,150),interior);techo.position.set(0,6.05,-75);g.add(techo);
+ const forma=[];for(let j=0;j<=40;j++){const a=Math.PI*j/40;forma.push(new THREE.Vector3(Math.cos(a)*7.3,Math.sin(a)*7.15,0))}
+ const techo=new THREE.Mesh(new THREE.BoxGeometry(15.2,1.15,150),interior);techo.position.set(0,7.15,-75);g.add(techo);
  for(const lado of[-1,1]){
-  const pared=new THREE.Mesh(new THREE.BoxGeometry(.72,5.9,150),piedra);pared.position.set(lado*6.02,2.9,-75);g.add(pared);
-  const franja=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,150),bordeTunel);franja.position.set(lado*5.64,.22,-75);g.add(franja);
+  const pared=new THREE.Mesh(new THREE.BoxGeometry(.72,7,150),piedra);pared.position.set(lado*7.12,3.45,-75);g.add(pared);
+  const franja=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,150),bordeTunel);franja.position.set(lado*6.72,.22,-75);g.add(franja);
  }
- const suelo=new THREE.Mesh(new THREE.BoxGeometry(12.1,.12,150),interior);suelo.position.set(0,-.08,-75);g.add(suelo);
+ // Sin suelo: la carretera y las ruedas permanecen libres dentro del túnel.
  for(let z=-1;z>=-149;z-=7){
   const arco=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forma),48,.34,8,false),bordeTunel);arco.position.set(0,.12,z);g.add(arco);
  }
  for(let z=-6;z>=-145;z-=18){
-  const foco=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.1),new THREE.MeshBasicMaterial({color:'#b8a47a'}));foco.position.set(0,5.48,z);g.add(foco);
-  const luzTunel=new THREE.PointLight('#b99b67',.48,10,2);luzTunel.position.set(0,4.9,z);g.add(luzTunel);
+  const foco=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.1),new THREE.MeshBasicMaterial({color:'#b8a47a'}));foco.position.set(0,6.55,z);g.add(foco);
+  const luzTunel=new THREE.PointLight('#b99b67',.48,12,2);luzTunel.position.set(0,5.9,z);g.add(luzTunel);
  }
  S.add(g);tuneles.push(g);
 }
@@ -730,7 +730,7 @@ const reloj=new THREE.Clock();
 let paso=0;
 if(vivo){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const velocidadModo=modoMundo?800:velocidadMaxima;const meta=fre?0:turbo?velocidadModo*1.25/5:ace?velocidadModo/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
-paso=vel*dt;dist+=paso*1.5;for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=2001;t.position.x=desvioCarretera(t.position.z-70)+(i%2===0?-19:19)}}
+paso=vel*dt;dist+=paso*1.5;for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
 
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
