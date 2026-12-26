@@ -560,7 +560,7 @@ for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
 moto.position.x=Math.max(-5,Math.min(5,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
 moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
-for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<150)o.position.x=(i%2===0?-6.4:6.4)+desvioCarretera(o.position.z);else if(i>=150)o.position.x=o.userData.lado*(o.userData.separacion||17)+desvioCarretera(o.position.z)}
+for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
 const X=[-4,0,4];
 reloj2+=dt;const fase=reloj2%12;estado=fase<6?0:fase<7.5?1:2;
