@@ -177,13 +177,13 @@ for(let i=0;i<20;i++)edificio(tiposCiudad[i%tiposCiudad.length],i%2?1:-1,-18-i*1
 // Gasolineras a los lados de la carretera
 const gasolineras=[];
 function crearGasolinera(lado,z){
- const g=new THREE.Group(),techo=pint('#e8eaf0',.25,.4),rojoGas=pint('#d83b32',.25,.35),blancoGas=pint('#f1f2f4',.1,.5);
+ const g=new THREE.Group(),rojoGas=mat('#d83b32'),blancoGas=mat('#f1f2f4');
  caja(8,.35,5,'#e6e4dc',0,3.4,0,g);caja(8,.18,5,rojoGas,0,3.67,0,g);
  for(const x of[-3.3,3.3])caja(.25,3.3,.25,'#59616d',x,1.7,0,g);
  caja(5,2.5,3,'#d8dce3',0,1.25,-4.2,g);caja(5.1,.3,3.1,rojoGas,0,2.55,-4.2,g);
  for(const x of[-2.3,0,2.3]){
   caja(.8,1.45,.65,blancoGas,x,.75,.1,g);caja(.62,.42,.08,'#26364b',x,1.12,.44,g);
-  caja(.22,.12,.1,'#50d7a1',x,1.12,.5,g);tubo([x+.25,1.2,.35],[x+.48,.75,.35],.035,negro,g);
+  caja(.22,.12,.1,'#50d7a1',x,1.12,.5,g);caja(.06,.48,.06,'#222831',x+.38,.88,.35,g);
  }
  const letrero=caja(2.8,.65,.12,rojoGas,0,3.1,-5.78,g);
  caja(2.45,.34,.04,blancoGas,0,3.1,-5.7,g);
