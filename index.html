@@ -559,6 +559,44 @@ for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(
 let vivo=false,pausado=false,dist=0,vel=0,dir=0,record=0,velocidadMaxima=300,modoLibreActivo=false,cruceroActivo=false,derrapeActivo=0,sensibilidadDireccion=1;
 try{record=+localStorage.getItem('moto-record')||0;localStorage.removeItem('moto-nivel-velocidad');localStorage.removeItem('moto-modelo');localStorage.removeItem('moto-nmas')}catch(e){}
 
+// Motos NPC que circulan por los carriles junto al tráfico.
+const motosNPC=[];
+function crearMotoNPC(indice){
+ const g=new THREE.Group();
+ const coloresMoto=['#e63946','#f4f4f4','#1687d9','#f0b323','#242832','#13a879'];
+ const color=pint(coloresMoto[indice%coloresMoto.length],.62,.3);
+ const negroMoto=pint('#11151b',.12,.82),metalMotoNPC=pint('#9ca3af',.82,.28);
+ for(const z of[-.82,.82]){
+  const rueda=new THREE.Mesh(new THREE.TorusGeometry(.34,.085,10,24),negroMoto);
+  rueda.rotation.y=Math.PI/2;rueda.position.set(0,.38,z);g.add(rueda);
+  const buje=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.16,14),metalMotoNPC);
+  buje.rotation.z=Math.PI/2;buje.position.set(0,.38,z);g.add(buje);
+ }
+ tubo([0,.43,-.82],[0,.72,-.25],.055,metalMotoNPC,g);
+ tubo([0,.72,-.25],[0,.48,.82],.055,metalMotoNPC,g);
+ tubo([0,.43,-.82],[0,.48,.82],.045,color,g);
+ bloque(.48,.38,.62,negroMoto,0,.62,.05,g);
+ const tanque=new THREE.Mesh(new THREE.SphereGeometry(.29,14,10),color);
+ tanque.scale.set(.8,.72,1.25);tanque.position.set(0,.96,-.12);g.add(tanque);
+ bloque(.24,.2,.48,negroMoto,0,1.04,.48,g);
+ tubo([-.32,1.02,-.43],[.32,1.02,-.43],.035,metalMotoNPC,g);
+ tubo([-.3,1.02,-.43],[-.23,.83,-.72],.035,metalMotoNPC,g);
+ tubo([.3,1.02,-.43],[.23,.83,-.72],.035,metalMotoNPC,g);
+ const cuerpo=new THREE.Mesh(new THREE.BoxGeometry(.42,.62,.34),pint(indice%2?'#263d68':'#e8eaf0',.08,.72));
+ cuerpo.position.set(0,1.42,.02);g.add(cuerpo);
+ const cabeza=new THREE.Mesh(new THREE.SphereGeometry(.205,14,12),pint('#c99570',0,.9));
+ cabeza.position.set(0,1.86,-.02);g.add(cabeza);
+ const casco=new THREE.Mesh(new THREE.SphereGeometry(.225,14,10),pint(indice%2?'#f2c84b':'#e9edf4',.25,.35));
+ casco.position.set(0,1.91,-.035);g.add(casco);
+ const faro=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),new THREE.MeshBasicMaterial({color:'#fff0b5'}));
+ faro.position.set(0,.85,-.82);g.add(faro);
+ const stop=new THREE.Mesh(new THREE.BoxGeometry(.2,.1,.055),new THREE.MeshBasicMaterial({color:'#ff2020'}));
+ stop.position.set(0,.78,.88);g.add(stop);
+ g.userData={lane:indice%3,ruedas:g.children.filter((o)=>o.geometry&&o.geometry.type==='TorusGeometry')};
+ g.position.set([-4,0,4][g.userData.lane]+desvioCarretera(-155-indice*36),0,-155-indice*36);
+ S.add(g);motosNPC.push(g);
+}
+for(let i=0;i<8;i++)crearMotoNPC(i);
 function pintarMoto(){const paleta=['#00d957','#00ff70'];moto.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(!m||!m.color)continue;const h='#'+m.color.getHexString();if(['#00d957','#00ff70'].includes(h))m.color.set(paleta[h==='#00d957'?0:1]);}});}pintarMoto();
 const filas=[];let libre=1,ace=0,fre=0,tur=0,carga=3;
 function poner(f){libre=Math.max(0,Math.min(2,libre+(Math.random()*3|0)-1));
@@ -924,6 +962,25 @@ if(Math.abs(dz)<gap){if(pol===pat&&dz<0)q.z=c.position.z+gap;else c.position.z=q
 // chocar con la policía voltea la moto
 caida-=dt;if(vivo&&caida<-2)for(const pol of[pat])if(pol.visible&&Math.abs(pol.position.z)<2.4&&Math.abs(pol.position.x-moto.position.x)<1.5){caida=2.2;pol.visible=false;golpe(.8,.7);decir('¡Te caíste! Ya te levantas');break}
 if(caida>0)vel=0
+// Las motos avanzan por los carriles y se reciclan al pasar junto al jugador.
+for(const b of motosNPC){
+ const p=b.position,u=b.userData,antes=p.z;
+ p.z+=paso*1.2-14*dt;
+ if(p.z>20){p.z-=300;u.lane=(u.lane+1+(Math.random()*2|0))%3;p.x=[-4,0,4][u.lane]+desvioCarretera(p.z)}
+ else if(p.z<-430){p.z+=300;u.lane=(u.lane+1)%3;p.x=[-4,0,4][u.lane]+desvioCarretera(p.z)}
+ else p.x+=desvioCarretera(p.z)-desvioCarretera(antes);
+ for(const rueda of u.ruedas)rueda.rotation.x-=paso*2.5;
+ // Mantener separación sencilla respecto a los carros del mismo carril.
+ for(const c of carros)if(Math.abs(c.position.x-p.x)<1.65&&Math.abs(c.position.z-p.z)<4.2){
+  if(p.z>c.position.z)p.z=c.position.z+4.3;
+  else p.z=c.position.z-4.3;
+ }
+ const dx=moto.position.x-p.x;
+ if(!modoLibreActivo&&vivo&&Math.abs(p.z)<1.55&&Math.abs(dx)<1.15){
+  if(vel>28)chocar();
+  else if(performance.now()-ultimoGolpe>400){ultimoGolpe=performance.now();golpe(.3,.2);p.z=-3.2}
+ }
+}
 for(const c of carros){const u=c.userData,p=c.position;
 const zAnterior=p.z;p.z+=paso*1.2-14*dt;
 if(p.z>20){p.z-=144;u.sig=null;p.x=X[u.carril]+desvioCarretera(p.z)}else if(p.z<-124){p.z+=144;u.sig=null;p.x=X[u.carril]+desvioCarretera(p.z)}else p.x+=desvioCarretera(p.z)-desvioCarretera(zAnterior)
