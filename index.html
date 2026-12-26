@@ -651,7 +651,7 @@ paso=vel*dt;dist+=paso*1.5;
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
 moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
-moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
+moto.rotation.z+=(-giro*.12-moto.rotation.z)*Math.min(1,dt*10);
 // El manubrio y la rueda delantera giran juntos al dirigir la moto.
 manubrio.rotation.y+=(giro*.48-manubrio.rotation.y)*Math.min(1,dt*12);
 direccionDelantera.rotation.y+=(giro*.38-direccionDelantera.rotation.y)*Math.min(1,dt*12);
