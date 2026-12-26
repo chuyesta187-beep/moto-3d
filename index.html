@@ -111,10 +111,10 @@ const R=new THREE.WebGLRenderer({antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));cont.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color('#e8785a');S.fog=new THREE.Fog('#e8785a',30,140);
 const C=new THREE.PerspectiveCamera(70,1,.1,300);
-let desplazamientoCamara=0,arrastreCamara=null;
+let giroCamara=0,arrastreCamara=null;
 R.domElement.style.touchAction='none';
 R.domElement.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0){arrastreCamara=e.clientX;R.domElement.setPointerCapture(e.pointerId)}});
-R.domElement.addEventListener('pointermove',e=>{if(arrastreCamara!==null){desplazamientoCamara=Math.max(-4,Math.min(4,desplazamientoCamara+(e.clientX-arrastreCamara)*.025));arrastreCamara=e.clientX}});
+R.domElement.addEventListener('pointermove',e=>{if(arrastreCamara!==null){giroCamara=Math.max(-.85,Math.min(.85,giroCamara+(e.clientX-arrastreCamara)*.006));arrastreCamara=e.clientX}});
 const soltarCamara=()=>{arrastreCamara=null};
 R.domElement.addEventListener('pointerup',soltarCamara);
 R.domElement.addEventListener('pointercancel',soltarCamara);
@@ -571,14 +571,16 @@ $('m').textContent=(dist|0)+' m';$('v').textContent=(vivo?vel*5|0:0)+' km/h';
 $('tur').style.opacity=.4+carga*.2;
 const base=C.aspect<1?80:62;C.fov+=(base+rap*28-C.fov)*Math.min(1,dt*4);C.updateProjectionMatrix();
 const temblor=rap*.04*(Math.random()-.5);
-C.position.set(moto.position.x*.8+desplazamientoCamara+temblor,3.2-rap*.6+temblor,5.6);C.lookAt(moto.position.x*.8+desplazamientoCamara,1.2,-7);
+if(arrastreCamara===null)giroCamara*=Math.max(0,1-dt*3.5);
+const vistaX=Math.sin(giroCamara)*12,vistaZ=-7*Math.cos(giroCamara);
+C.position.set(moto.position.x*.8+temblor,3.2-rap*.6+temblor,5.6);C.lookAt(moto.position.x*.8+vistaX,1.2,vistaZ);
 const picando=vivo&&pic&&vel>3&&pique>0;pique=picando?Math.max(0,pique-.016):pic?pique:Math.min(3,pique+.008);
 $('pic').querySelector('b').textContent=pique<3?'Picar '+Math.ceil(pique)+'s':'Picar';$('pic').style.opacity=pique>0?.9:.4;
 alza+=((picando?.55:0)-alza)*.12;
 if(caida>0)moto.rotation.z=1.4*Math.min(1,(2.2-caida)*5,caida*3);
 moto.rotation.x=alza;moto.position.y=.8*Math.sin(alza);
 mando.position.set(moto.position.x,0,0);mando.rotation.z=moto.rotation.z*.4;
-if(primera){const x=moto.position.x+desplazamientoCamara;C.position.set(x+temblor,1.85+temblor,.35);C.lookAt(x,1.45+alza*5,-9)}
+if(primera){const x=moto.position.x;C.position.set(x+temblor,1.85+temblor,.35);C.lookAt(x+Math.sin(giroCamara)*14,1.45+alza*5,-9*Math.cos(giroCamara))}
 const par=Math.floor(performance.now()/250)%2;sirena.forEach((m,i)=>m.material.color.set(par===i?'#ff2a2a':'#2a6bff'));
 if(sir){sir.g.gain.value=vivo&&(poli.visible||pat.visible)?.07:0;sir.o.frequency.setTargetAtTime(par?960:700,au.currentTime,.05)}
 if(arr){$('tur').style.opacity=.4;escena(dt)}
