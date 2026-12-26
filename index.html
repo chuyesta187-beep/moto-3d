@@ -164,6 +164,94 @@ bloque(.9,.24,.06,negro,0,.68,-2.07,c);for(const y of[.62,.72])bloque(.86,.025,.
 bloque(1.75,.14,.16,negro,0,.43,-2,c);bloque(.55,.17,.02,luz('#ffd21f'),0,.5,2.11,c);
 bloque(1.3,.035,.03,luz('#ff2a2a'),0,.98,2.06,c);bloque(.04,.2,.25,negro,0,techo+.14,t>1?.8:.55,c);
 if(t===2)for(const x of[-.6,.6]){bloque(.07,.07,1.6,cromo,x,1.93,.55,c)}})
+// Detalle visual extra: acabados más realistas SOLO en los vehículos
+const discoFreno=pint('#9ca3af',.85,.32), goma=pint('#08090d',.05,.92), metalOscuro=pint('#30343d',.75,.38);
+function discoRueda(grupo,radio,ancho){
+  const d=pieza(new THREE.TorusGeometry(radio*.67,.035,8,28),discoFreno,0,0,0,grupo);
+  d.rotation.y=Math.PI/2;
+  const buje=pieza(new THREE.CylinderGeometry(radio*.17,radio*.17,ancho*1.05,16),cromo,0,0,0,grupo);
+  buje.rotation.z=Math.PI/2;
+  for(let j=0;j<8;j++){
+    const a=j*Math.PI/4;
+    const agujero=pieza(new THREE.SphereGeometry(.025,7,6),negro,0,Math.sin(a)*radio*.67,Math.cos(a)*radio*.67,grupo);
+    agujero.scale.set(.5,1,1);
+  }
+}
+function rejillaVehiculo(g,z,ancho){
+  bloque(ancho,.28,.055,metalOscuro,0,.76,z,g);
+  for(let y=0;y<4;y++)bloque(ancho*.88,.025,.035,cromo,0,.66+y*.065,z-.035,g);
+}
+function detalleMoto(){
+  for(const z of[-.85,.8]){
+    const d=pieza(new THREE.TorusGeometry(.29,.025,8,28),discoFreno,0,.45,z,moto);
+    d.rotation.y=Math.PI/2;
+    for(let j=0;j<10;j++){
+      const a=j*Math.PI/5;
+      tubo([-.12,.45+Math.sin(a)*.29,z+Math.cos(a)*.29],[.12,.45+Math.sin(a)*.29,z+Math.cos(a)*.29],.012,cromo,moto);
+    }
+  }
+  // Pinzas de freno, tapas de motor y escape terminado
+  for(const x of[-.16,.16]){
+    bloque(.055,.18,.12,luz('#d92d24'),x,.48,.78,moto);
+    pieza(new THREE.CylinderGeometry(.12,.12,.16,16),metalOscuro,x,.72,-.05,moto).rotation.z=Math.PI/2;
+  }
+  tubo([.2,.48,.05],[.27,.43,.65],.075,metalOscuro,moto);
+  pieza(new THREE.CylinderGeometry(.09,.12,.16,16),cromo,.27,.43,.69,moto).rotation.x=Math.PI/2;
+  // Tomas de aire y pequeñas aletas laterales
+  for(const x of[-1,1]){
+    const toma=pieza(new THREE.BoxGeometry(.035,.12,.34),negro,x*.235,.92,.12,moto);
+    toma.rotation.x=-.22;
+    bloque(.025,.035,.32,cromo,x*.247,.87,.12,moto);
+    tubo([x*.2,1.15,-.5],[x*.3,1.3,-.25],.018,cromo,moto);
+  }
+  // Panel del tablero y retrovisores
+  bloque(.22,.035,.16,vidrio,0,1.28,-.72,moto);
+  for(const x of[-1,1]){
+    tubo([x*.2,1.2,-.65],[x*.34,1.42,-.83],.018,cromo,moto);
+    const espejo=pieza(new THREE.SphereGeometry(.09,12,8),negro,x*.35,1.43,-.84,moto);
+    espejo.scale.set(1,.55,.8);
+  }
+}
+detalleMoto();
+carros.forEach((g,i)=>{
+  const L=g.userData.L;
+  // Discos y centros metálicos visibles en cada rueda
+  g.children.filter(o=>o.geometry&&o.geometry.type==='TorusGeometry').forEach(()=>{});
+  const ruedasGrupo=g.children.filter(o=>o.isGroup&&o.children.some(k=>k.geometry&&k.geometry.type==='TorusGeometry'));
+  ruedasGrupo.forEach(w=>discoRueda(w,.4,.28));
+  if(L>2){
+    rejillaVehiculo(g,-L-.055,1.25);
+    for(const x of[-1,1]){
+      bloque(.12,.1,.2,cromo,x*1.13,1.35,-1.1,g);
+      const espejo=pieza(new THREE.BoxGeometry(.18,.1,.24),negro,x*1.17,1.35,-.9,g);
+      espejo.rotation.z=x*.16;
+    }
+    for(const x of[-.72,.72]){
+      bloque(.38,.08,.025,luz('#fff4cf'),x,2.15,-L-.08,g);
+      bloque(.32,.035,.025,luz('#ffb32e'),x,1.98,-L-.08,g);
+    }
+  }else{
+    rejillaVehiculo(g,-2.105,1.05);
+    for(const x of[-1,1]){
+      tubo([x*.9,1.18,-.45],[x*1.18,1.28,-.6],.035,metalOscuro,g);
+      const espejo=pieza(new THREE.BoxGeometry(.2,.1,.16),negro,x*1.2,1.29,-.62,g);
+      espejo.rotation.z=x*.18;
+      // Molduras de puertas y manijas
+      bloque(.025,.025,.72,cromo,x*1.01,.88,0,g);
+      bloque(.035,.07,.12,metalOscuro,x*1.015,1.02,.35,g);
+    }
+    // Tomas inferiores del paragolpes y faros con lente
+    bloque(.52,.12,.045,negro,0,.58,-2.12,g);
+    for(const x of[-.72,.72]){
+      pieza(new THREE.BoxGeometry(.38,.12,.035),pint('#fff3ce',.25,.12),x,.91,-2.12,g);
+      bloque(.18,.055,.035,luz('#ffb52e'),x*1.22,.9,-2.13,g);
+    }
+    // Línea de techo y tercera luz de freno
+    bloque(1.28,.035,.045,cromo,0,1.79,.25,g);
+    bloque(.36,.045,.025,luz('#ff3038'),0,1.04,2.08,g);
+  }
+});
+
 // direccionales
 for(const c of carros)for(const[n,x]of[['izq',-.85],['der',.85]]){const g=new THREE.Group();
 for(const z of[-c.userData.L-.16,c.userData.L+.16])bloque(.3,.22,.1,luz('#ffb000'),x*(c.userData.L>2?1.2:1),.95,z,g);g.visible=false;c.add(g);c.userData[n]=g}
