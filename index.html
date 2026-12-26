@@ -159,6 +159,7 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 #reanudar{background:linear-gradient(110deg,#0b9c79,#176b80)!important}
 #juego .ctl{scale:var(--control-scale,1);opacity:var(--control-opacity,.96)}
 #juego #cru{left:88px!important;bottom:88px!important;border-color:#e8ce86!important;background:linear-gradient(145deg,#a7792d,#60451e)!important}
+#juego #drift{left:164px!important;bottom:88px!important;border-color:#c3a2f4!important;background:linear-gradient(145deg,#7851a8,#422b6b)!important}
 #juego #cru.activo{filter:brightness(1.5);box-shadow:0 0 16px #ffd36a!important}
 @media(max-height:420px){#pausaPanel .ajustes{padding:12px}#pausaPanel h2{font-size:1.4rem}#pausaPanel h3{margin:8px 0 4px}}
 </style>
@@ -174,6 +175,8 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 <button id="vista" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:30px;border:2px solid #fff;background:#1b1230b0;color:#fff;font:1rem 'Racing Sans One',Impact,sans-serif;z-index:2">Vista: 3.ª persona</button>
 <button id="pausar" type="button">Ⅱ Pausa</button>
 <button class="ctl" id="cru" type="button" aria-label="Control crucero"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="30"/><path d="M48 18v12m30 18H66M48 48l17-15M30 66l-8 8m26-56v9"/></svg><b>Crucero</b></button>
+<button class="ctl" id="drift" type="button" aria-label="Derrape"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><path d="M17 64h42q17 0 17-15T59 34H40M29 23l-12 11 12 11M68 67l12 9m-3-20 9-9M24 76l-8 8m5-25-9-7"/></svg><b>Derrape</b></button>
+
 <div id="pausaPanel" role="dialog" aria-modal="true" aria-label="Pausa y configuración">
  <div class="ajustes">
   <h2>JUEGO EN PAUSA</h2>
@@ -184,7 +187,7 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
   <div class="fila"><label for="opacidadControles">Transparencia</label><input id="opacidadControles" type="range" min="0.45" max="1" step="0.05" value="0.96"></div>
   <div class="fila"><label for="sensibilidad">Sensibilidad de dirección</label><input id="sensibilidad" type="range" min="0.6" max="1.8" step="0.1" value="1"></div>
   <h3>Mostrar controles</h3>
-  <div class="opciones"><button type="button" data-control="tur">Turbo: visible</button><button type="button" data-control="pit">Pitar: visible</button><button type="button" data-control="pic">Picar: visible</button><button type="button" data-control="cru">Crucero: visible</button></div>
+  <div class="opciones"><button type="button" data-control="tur">Turbo: visible</button><button type="button" data-control="pit">Pitar: visible</button><button type="button" data-control="pic">Picar: visible</button><button type="button" data-control="cru">Crucero: visible</button><button type="button" data-control="drift">Derrape: visible</button></div>
   <div class="acciones"><button id="reanudar" type="button">Continuar</button><button id="restaurarAjustes" type="button">Restablecer</button></div>
  </div>
 </div>
@@ -520,7 +523,7 @@ sol.castShadow=true;sol.intensity=1.3;sol.shadow.mapSize.set(2048,2048);
 Object.assign(sol.shadow.camera,{left:-15,right:15,top:30,bottom:-30});sol.position.set(-8,18,6);sol.target.position.set(0,0,-18);S.add(sol.target);
 S.children[0].intensity=.85;carretera.receiveShadow=true;
 for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(new THREE.Vector3(desvioCarretera(z)+lado*6.05,.12,z));const borde=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos),120,.055,6,false),mat('#cfd2da'));S.add(borde);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',lado*6.4,.35,-i*6))}
-let vivo=false,pausado=false,dist=0,vel=0,dir=0,record=0,monedas=0,velocidadMaxima=300,modoLibreActivo=false,cruceroActivo=false,sensibilidadDireccion=1;
+let vivo=false,pausado=false,dist=0,vel=0,dir=0,record=0,monedas=0,velocidadMaxima=300,modoLibreActivo=false,cruceroActivo=false,derrapeActivo=0,sensibilidadDireccion=1;
 try{record=+localStorage.getItem('moto-record')||0;monedas=+localStorage.getItem('moto-monedas')||0;localStorage.removeItem('moto-nivel-velocidad');localStorage.removeItem('moto-modelo');localStorage.removeItem('moto-nmas')}catch(e){}
 $('monedas').textContent='🪙 '+monedas;
 function pintarMoto(){const paleta=['#00d957','#00ff70'];moto.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(!m||!m.color)continue;const h='#'+m.color.getHexString();if(['#00d957','#00ff70'].includes(h))m.color.set(paleta[h==='#00d957'?0:1]);}});}pintarMoto();
@@ -677,7 +680,7 @@ reiniciar();
 function iniciarPartida(abierto){modoLibreActivo=!!abierto;pausado=false;cruceroActivo=false;$('cru').classList.remove('activo');$('pausaPanel').style.display='none';$('pausar').style.display='block';audio();caida=-9;turno=10;pat.visible=false;destino=0;pique=3;sem.position.z=-220;reloj2=0;poli.visible=false;multas=0;aviso.textContent='';reiniciar();carros.forEach(c=>c.visible=!modoLibreActivo);peatones.forEach(g=>g.visible=!modoLibreActivo);focos.forEach(f=>f.visible=!modoLibreActivo);sem.visible=!modoLibreActivo;vivo=true;$('msg').textContent=modoLibreActivo?'Mundo abierto: conduce libremente.':'Esquiva el tráfico y evita a la policía.';$('menu').style.display='none'}$('go').onclick=()=>iniciarPartida(false);$('mundoAbierto').onclick=()=>iniciarPartida(true);
 // Pausa, ajustes gráficos y configuración de controles.
 const panelPausa=$('pausaPanel'),calidadBtns=[...panelPausa.querySelectorAll('[data-calidad]')],controlesBtns=[...panelPausa.querySelectorAll('[data-control]')];
-let calidadActual='media',visibilidadControles={tur:true,pit:true,pic:true,cru:true};
+let calidadActual='media',visibilidadControles={tur:true,pit:true,pic:true,cru:true,drift:true};
 function aplicarCalidad(q){
  calidadActual=q;const ratio=q==='alta'?2:q==='media'?1.5:1;
  R.setPixelRatio(Math.min(devicePixelRatio,ratio));
@@ -691,19 +694,20 @@ function pintarControles(){
  document.documentElement.style.setProperty('--control-opacity',$('opacidadControles').value);
  sensibilidadDireccion=+$('sensibilidad').value;
  for(const[id,visible]of Object.entries(visibilidadControles))$(id).style.display=visible?'flex':'none';
- controlesBtns.forEach(b=>{const id=b.dataset.control;b.textContent=(id==='tur'?'Turbo':id==='pit'?'Pitar':id==='pic'?'Picar':'Crucero')+': '+(visibilidadControles[id]?'visible':'oculto');b.classList.toggle('seleccionado',visibilidadControles[id])});
+ controlesBtns.forEach(b=>{const id=b.dataset.control;b.textContent=(id==='tur'?'Turbo':id==='pit'?'Pitar':id==='pic'?'Picar':id==='drift'?'Derrape':'Crucero')+': '+(visibilidadControles[id]?'visible':'oculto');b.classList.toggle('seleccionado',visibilidadControles[id])});
  try{localStorage.setItem('moto-controles',JSON.stringify({tam:$('tamControles').value,opacidad:$('opacidadControles').value,sensibilidad:$('sensibilidad').value,visibilidad:visibilidadControles}))}catch(e){}
 }
-function abrirPausa(){if(!vivo||pausado)return;pausado=true;dir=0;ace=0;fre=0;tur=0;panelPausa.style.display='flex';$('pausar').textContent='Ⅱ Pausa';}
+function abrirPausa(){if(!vivo||pausado)return;pausado=true;dir=0;ace=0;fre=0;tur=0;derrapeActivo=0;panelPausa.style.display='flex';$('pausar').textContent='Ⅱ Pausa';}
 function cerrarPausa(){pausado=false;panelPausa.style.display='none';}
 $('pausar').onclick=abrirPausa;$('reanudar').onclick=cerrarPausa;
 panelPausa.querySelectorAll('[data-calidad]').forEach(b=>b.onclick=()=>aplicarCalidad(b.dataset.calidad));
 controlesBtns.forEach(b=>b.onclick=()=>{const id=b.dataset.control;visibilidadControles[id]=!visibilidadControles[id];pintarControles()});
 for(const id of['tamControles','opacidadControles','sensibilidad'])$(id).oninput=pintarControles;
-$('restaurarAjustes').onclick=()=>{$('tamControles').value=1;$('opacidadControles').value=.96;$('sensibilidad').value=1;visibilidadControles={tur:true,pit:true,pic:true,cru:true};aplicarCalidad('media');pintarControles()};
+$('restaurarAjustes').onclick=()=>{$('tamControles').value=1;$('opacidadControles').value=.96;$('sensibilidad').value=1;visibilidadControles={tur:true,pit:true,pic:true,cru:true,drift:true};aplicarCalidad('media');pintarControles()};
 try{const q=localStorage.getItem('moto-calidad');if(q&&['baja','media','alta'].includes(q))aplicarCalidad(q);const c=JSON.parse(localStorage.getItem('moto-controles')||'null');if(c){$('tamControles').value=c.tam||1;$('opacidadControles').value=c.opacidad||.96;$('sensibilidad').value=c.sensibilidad||1;visibilidadControles={...visibilidadControles,...c.visibilidad}}}catch(e){}
 pintarControles();
 $('cru').onclick=()=>{cruceroActivo=!cruceroActivo;$('cru').classList.toggle('activo',cruceroActivo);$('cru').querySelector('b').textContent=cruceroActivo?'Crucero ON':'Crucero'};
+$('drift').onpointerdown=e=>{e.preventDefault();derrapeActivo=1;$('drift').classList.add('activo')};$('drift').onpointerup=$('drift').onpointercancel=()=>{derrapeActivo=0;$('drift').classList.remove('activo')};$('drift').oncontextmenu=e=>e.preventDefault();
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key.toLowerCase()==='p'){if(pausado)cerrarPausa();else abrirPausa()}if(e.key.toLowerCase()==='c')$('cru').click()});
 for(const[id,d]of[['izq',-1],['der',1]]){const b=$(id);b.oncontextmenu=e=>e.preventDefault();b.onpointerdown=e=>{navigator.vibrate&&navigator.vibrate(12);b.setPointerCapture(e.pointerId);dir=d};b.onpointerup=b.onpointercancel=()=>{if(dir===d)dir=0}}
 for(const[id,f]of[['ace',v=>ace=v],['fre',v=>fre=v],['tur',v=>tur=v]]){const b=$(id);b.oncontextmenu=e=>e.preventDefault();
@@ -858,9 +862,9 @@ paso=vel*dt;dist+=paso*1.5;for(let i=0;i<tuneles.length;i++){const t=tuneles[i];
 
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25)*sensibilidadDireccion);
-moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
+moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*(derrapeActivo?15:13)*dt*Math.min(1,.45+vel/20)));
 if(Math.abs(moto.position.x-desvioCarretera(0))>5.55){chocar();$('msg').textContent='¡Te saliste de la carretera! Mantén la moto dentro de los carriles.'}
-moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
+moto.rotation.z+=(-giro*(derrapeActivo?.62:.4)-moto.rotation.z)*Math.min(1,dt*10);
 for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)};for(const b of ciclistas){b.position.z+=paso*1.05+dt*2.2;if(b.position.z>12)b.position.z=-235-Math.random()*35;b.position.x=b.userData.lado*8.35+desvioCarretera(b.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
 for(const e of paisajesNuevos){e.g.position.z+=paso*2.2;if(e.g.position.z>35)e.g.position.z-=1200;e.g.position.x=desvioCarretera(e.g.position.z)+e.lado*25;if(e.g.userData.tren)e.g.userData.tren.position.z-=dt*5}
