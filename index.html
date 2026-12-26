@@ -101,6 +101,23 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 #introCine h2{font:clamp(2.8rem,9vw,5.8rem) 'Racing Sans One',Impact,sans-serif;letter-spacing:.08em;color:#ffd05c;text-shadow:0 4px 0 #9b451b,0 0 28px #ff9c36;animation:tituloCine 1.5s cubic-bezier(.16,1,.3,1) both;z-index:3}
 #introCine p{font:700 .85rem system-ui,sans-serif;letter-spacing:.34em;color:#fff;text-transform:uppercase;margin:14px 0 28px;animation:subCine 1.8s ease both;z-index:3}
 #entrarCine{z-index:4;padding:13px 34px;border:1px solid #ffe3a0;border-radius:30px;background:linear-gradient(110deg,#f6a52e,#ffdc72);color:#24152a;font:1.1rem 'Racing Sans One',Impact,sans-serif;letter-spacing:.08em;box-shadow:0 0 28px #ffb23c66;cursor:pointer;animation:subCine 2s ease both}
+#introCine{background:radial-gradient(ellipse at 50% 68%,#20283b 0%,#080b14 55%,#020309 100%)}
+#introCine:before,#introCine:after{height:8%;background:#020309}
+#introCine .cine-pista{position:absolute;left:-20%;right:-20%;bottom:9%;height:24%;background:linear-gradient(180deg,#202638,#080a12);transform:perspective(150px) rotateX(48deg);border-top:2px solid #69748b;overflow:hidden}
+#introCine .cine-pista:before{content:'';position:absolute;left:50%;top:-30%;height:150%;width:5px;background:repeating-linear-gradient(180deg,#f5d78b 0 24px,transparent 24px 48px);animation:marcasCine .45s linear infinite}
+#introCine .cine-moto{position:absolute;z-index:3;bottom:23%;left:50%;width:190px;height:105px;transform:translateX(-50%);filter:drop-shadow(0 0 16px #ffad4d);animation:motoCine 1.8s ease-in-out infinite alternate}
+#introCine .cine-moto svg{width:100%;height:100%;overflow:visible}
+#introCine .cine-carro{position:absolute;z-index:2;bottom:13%;width:105px;height:48px;border-radius:22px 24px 9px 9px;background:linear-gradient(180deg,#aab7c8,#39465d 55%,#151d2b);border:2px solid #d5e3f4;box-shadow:0 0 20px #7dbbff55;animation:carroCine 3.6s linear infinite}
+#introCine .cine-carro:before{content:'';position:absolute;left:25px;right:22px;top:-14px;height:20px;border-radius:18px 18px 0 0;background:linear-gradient(135deg,#a7d5e9,#34445c);border:2px solid #9db5cc}
+#introCine .cine-carro:after{content:'';position:absolute;left:7px;right:7px;bottom:4px;height:5px;background:#ff534b;box-shadow:0 0 10px #ff3434;border-radius:8px}
+#introCine .carro-a{left:-130px;animation-delay:-.8s}#introCine .carro-b{right:-140px;bottom:17%;transform:scale(.78);animation-delay:-2.3s}
+#introCine h2{position:relative;z-index:4;margin-top:-90px}
+#introCine p{position:relative;z-index:4}
+#introCine .cine-linea{position:relative;z-index:4}
+#entrarCine{position:relative;z-index:5;margin-top:12px}
+@keyframes marcasCine{to{background-position:0 48px}}
+@keyframes motoCine{from{transform:translateX(-50%) translateY(3px) rotate(-1deg)}to{transform:translateX(-50%) translateY(-5px) rotate(1deg)}}
+@keyframes carroCine{from{translate:0 0;opacity:0}12%{opacity:1}to{translate:calc(100vw + 300px) 0;opacity:.9}}
 #introCine.saliendo{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes tituloCine{from{opacity:0;transform:scale(1.35) translateY(22px);filter:blur(9px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 @keyframes subCine{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
@@ -120,7 +137,7 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 <button id="son" style="position:absolute;top:58px;left:16px;padding:8px 14px;border-radius:30px;border:2px solid #fff;background:#1b1230b0;color:#fff;font:.9rem 'Racing Sans One',Impact,sans-serif;z-index:2">Sonido: sí</button>
 <button class="ctl" id="pit" style="right:128px;bottom:126px"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><path d="M17 39h16l31-18v54L33 57H17zM33 57l6 19h14l-8-14M73 35q12 13 0 26M80 26q21 22 0 44"/></svg><b>Pitar</b></button>
 <button class="ctl" id="pic" style="left:20px;bottom:126px"><svg class="control-icon bike" viewBox="0 0 96 96" aria-hidden="true"><circle cx="23" cy="67" r="13"/><circle cx="72" cy="67" r="13"/><path d="m23 67 17-22 15 22H23l17-22 17-1 15 23M40 45l-7-9h15M54 45l9-12 8 1M44 33l-7-8 14-3 8 8-5 8M63 33l9-8 8 2"/></svg><b>Picar</b></button>
-<div id="introCine"><div class="cine-linea"></div><h2>MOTO 3D</h2><p>Carretera al atardecer</p><div class="cine-linea"></div><button id="entrarCine" onclick="document.getElementById('introCine').classList.add('saliendo');setTimeout(()=>{document.getElementById('introCine').style.display='none';document.getElementById('menu').style.display='flex'},850)">ENTRAR</button></div>
+<div id="introCine"><div class="cine-pista"></div><div class="cine-carro carro-a"></div><div class="cine-carro carro-b"></div><div class="cine-moto"><svg viewBox="0 0 200 110" aria-hidden="true"><circle cx="43" cy="78" r="23" fill="#101722" stroke="#d6e4f2" stroke-width="6"/><circle cx="157" cy="78" r="23" fill="#101722" stroke="#d6e4f2" stroke-width="6"/><path d="M43 78 72 48 111 78 43 78 82 43 133 44 157 78 125 37 147 27" fill="none" stroke="#19dc88" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 48 91 30 123 31 139 47 111 55 91 49Z" fill="#e6f1ff"/><path d="M86 29 104 12 128 16 139 34 118 38Z" fill="#182336" stroke="#d7e5f5" stroke-width="4"/><path d="M122 16 147 9 157 14" stroke="#d7e5f5" stroke-width="5" stroke-linecap="round"/><path d="M74 47 61 32 49 34" stroke="#d7e5f5" stroke-width="5" stroke-linecap="round"/><path d="M137 48 160 50" stroke="#ffd36a" stroke-width="5" stroke-linecap="round"/></svg></div><div class="cine-linea"></div><h2>MOTO 3D</h2><p>CARRETERA AL ATARDECER</p><div class="cine-linea"></div><button id="entrarCine" onclick="document.getElementById('introCine').classList.add('saliendo');setTimeout(()=>{document.getElementById('introCine').style.display='none';document.getElementById('menu').style.display='flex'},850)">ENTRAR</button></div>
 <div id="menu" style="display:none"><h1>Moto 3D</h1><p id="msg">Esquiva los carros. Mantén presionado Acelerar para avanzar. Juega en horizontal. Teclado: flechas y barra espaciadora para el turbo.</p><button id="go" onclick="if(typeof iniciarPartida==='function')iniciarPartida(false);else document.getElementById('msg').textContent='El motor del juego no terminó de cargar. Recarga la página.'">Arrancar</button><button id="mundoAbierto" onclick="if(typeof iniciarPartida==='function')iniciarPartida(true);else document.getElementById('msg').textContent='El motor del juego no terminó de cargar. Recarga la página.'" style="font:1.1rem system-ui;padding:11px 25px;border:0;border-radius:30px;background:#168b72;color:white">Mundo abierto</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -152,6 +169,17 @@ carreteraPos.needsUpdate=true;carretera.geometry.computeVertexNormals();carreter
 caja(200,.1,300,'#3f6b4f',0,-.2,-120);
 
 const disco=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMaterial({color:'#ffd873',fog:false}));disco.position.set(0,12,-200);S.add(disco);
+// Túneles de carretera: arcos repetidos que acompañan las curvas.
+const tuneles=[];
+for(let i=0;i<3;i++){const g=new THREE.Group();g.position.z=-95-i*95;const cx=desvioCarretera(g.position.z);g.position.x=cx;
+const piedra=mat('#55586a'),bordeTunel=mat('#85899a'),interior=mat('#202535');
+const forma=[];for(let j=0;j<=24;j++){const a=Math.PI*j/24;forma.push(new THREE.Vector3(Math.cos(a)*6.15,Math.sin(a)*6.1,0))}
+const arco=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forma),48,.48,8,false),piedra);arco.position.y=.15;g.add(arco);
+const marco=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forma.map(v=>new THREE.Vector3(v.x*.94,v.y*.94,v.z-.22))),48,.12,8,false),bordeTunel);marco.position.y=.15;g.add(marco);
+const techo=new THREE.Mesh(new THREE.BoxGeometry(12.3,1.1,15),interior);techo.position.set(0,6.15,-7.5);g.add(techo);
+for(const lado of[-1,1]){const pared=new THREE.Mesh(new THREE.BoxGeometry(.65,5.8,15),piedra);pared.position.set(lado*6.05,2.9,-7.5);g.add(pared);}
+for(let z=-2;z>-15;z-=4){const foco=new THREE.Mesh(new THREE.BoxGeometry(.55,.12,.8),new THREE.MeshBasicMaterial({color:'#ffe6a0'}));foco.position.set(0,5.45,z);g.add(foco)}
+S.add(g);tuneles.push(g)}
 const moviles=[];
 for(let i=0;i<30;i++){for(const x of[-2,2])moviles.push(caja(.15,.02,2.5,'#fff1d0',x,.01,-i*6));}
 for(let i=0;i<30;i++){const s=i%2?1:-1,a=new THREE.Group();caja(.4,1.5,.4,'#5a3a2a',0,.7,0,a);
@@ -670,7 +698,8 @@ const reloj=new THREE.Clock();
 let paso=0;
 if(vivo){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const meta=fre?0:turbo?velocidadMaxima*1.25/5:ace?velocidadMaxima/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
-paso=vel*dt;dist+=paso*1.5;
+paso=vel*dt;dist+=paso*1.5;for(const t of tuneles){t.position.z+=paso;if(t.position.z>18){t.position.z-=285;t.position.x=desvioCarretera(t.position.z)}}
+
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
 moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
