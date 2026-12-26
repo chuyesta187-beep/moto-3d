@@ -180,6 +180,10 @@ function crearGasolinera(lado,z){
  const g=new THREE.Group(),rojoGas=mat('#d83b32'),blancoGas=mat('#f1f2f4');
  caja(11,.35,7,'#e6e4dc',0,4.5,0,g);caja(11,.2,7,rojoGas,0,4.78,0,g);
  caja(13,.16,11,'#777d87',0,.03,1.8,g); // explanada amplia de acceso
+ // Camino de acceso desde la carretera hasta la gasolinera
+ caja(15,.13,4.2,'#555b65',-lado*4.5,.025,2.0,g);
+ for(const z of[-.12,4.12])caja(15,.035,.12,'#e8d49a',-lado*4.5,.11,z,g);
+ for(let i=0;i<4;i++)caja(1.1,.025,.12,'#e8d49a',-lado*(10.1-i*3.1),.12,2.0,g);
  caja(8,.12,4.8,'#b8bdc6',0,.12,2.4,g);
  // plaza de estacionamiento junto al surtidor más cercano a la carretera
  caja(2.5,.035,4.4,'#e8e9ed',-lado*3.05,.22,2.35,g);
@@ -194,7 +198,7 @@ function crearGasolinera(lado,z){
  }
  const letrero=caja(2.8,.65,.12,rojoGas,0,3.1,-5.78,g);
  caja(2.45,.34,.04,blancoGas,0,3.1,-5.7,g);
- g.scale.setScalar(1.35);g.position.set(lado*10.5,0,z);g.userData.lado=lado;S.add(g);gasolineras.push(g);
+ g.scale.setScalar(1.35);g.position.set(lado*16.5,0,z);g.userData.lado=lado;S.add(g);gasolineras.push(g);
 }
 crearGasolinera(-1,-105);crearGasolinera(1,-285);
 // modelos
@@ -643,7 +647,7 @@ paso=vel*dt;dist+=paso*1.5;
  actualizarGasolina();
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
-moto.position.x=Math.max(-8.5,Math.min(8.5,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
+moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
 moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
 for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
