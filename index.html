@@ -124,8 +124,9 @@ const mat=c=>new THREE.MeshLambertMaterial({color:c});
 function caja(w,h,d,c,x,y,z,p=S){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m}
 const carretera=new THREE.Mesh(new THREE.PlaneGeometry(12,300,1,180),mat('#38334a'));
 const curvaX=z=>Math.sin(z/48)*3.2+Math.sin(z/105)*1.1;
+const desvioCarretera=z=>curvaX(z+120)-curvaX(120);
 const carreteraPos=carretera.geometry.attributes.position;
-for(let i=0;i<carreteraPos.count;i++){const z=-carreteraPos.getY(i);carreteraPos.setX(i,carreteraPos.getX(i)+curvaX(z))}
+for(let i=0;i<carreteraPos.count;i++){const z=-carreteraPos.getY(i);carreteraPos.setX(i,carreteraPos.getX(i)+curvaX(z)-curvaX(120))}
 carreteraPos.needsUpdate=true;carretera.geometry.computeVertexNormals();carretera.rotation.x=-Math.PI/2;carretera.position.set(0,-.05,-120);S.add(carretera);
 caja(200,.1,300,'#3f6b4f',0,-.2,-120);
 
@@ -238,14 +239,14 @@ R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=T
 sol.castShadow=true;sol.intensity=1.3;sol.shadow.mapSize.set(2048,2048);
 Object.assign(sol.shadow.camera,{left:-15,right:15,top:30,bottom:-30});sol.position.set(-8,18,6);sol.target.position.set(0,0,-18);S.add(sol.target);
 S.children[0].intensity=.85;carretera.receiveShadow=true;
-for(const x of[-6.4,6.4]){caja(.12,.12,300,'#cfd2da',x,.7,-120);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',x,.35,-i*6))}
+for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(new THREE.Vector3(desvioCarretera(z)+lado*6.05,.12,z));const borde=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos),120,.055,6,false),mat('#cfd2da'));S.add(borde);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',lado*6.4,.35,-i*6))}
 let vivo=false,dist=0,vel=0,dir=0,record=0;
 try{record=+localStorage.getItem('moto-record')||0}catch(e){}
 const filas=[];let libre=1,ace=0,fre=0,tur=0,carga=3;
 function poner(f){libre=Math.max(0,Math.min(2,libre+(Math.random()*3|0)-1));
-[0,1,2].filter(l=>l!==libre).forEach((l,j)=>f.c[j].position.x=[-4,0,4][l])}
+[0,1,2].filter(l=>l!==libre).forEach((l,j)=>f.c[j].position.x=[-4,0,4][l]+desvioCarretera(f.z))}
 function reiniciar(){dist=0;vel=0;dir=0;ace=fre=tur=0;carga=3;libre=1;moto.position.x=0;filas.length=0;
-for(let i=0;i<6;i++){const f={z:-40-i*24,c:[carros[i*2],carros[i*2+1]]};poner(f);f.c.forEach(c=>{c.position.z=f.z;Object.assign(c.userData,{carril:[-4,0,4].indexOf(c.position.x),sig:null,t:1+Math.random()*4})});filas.push(f)}}
+for(let i=0;i<6;i++){const f={z:-40-i*24,c:[carros[i*2],carros[i*2+1]]};poner(f);f.c.forEach(c=>{c.position.z=f.z;Object.assign(c.userData,{carril:[-4,0,4].indexOf(c.position.x-desvioCarretera(f.z)),sig:null,t:1+Math.random()*4})});filas.push(f)}}
 // acabados de los carros
 carros.forEach((c,i)=>{if(c.userData.L>2)return;const t=i%4,pintura=c.children[0].material,techo=[1.6,1.48,1.75,1.7][t];
 for(const x of[-.935,.935]){for(const z of[-1.2,1.2]){const a=pieza(new THREE.TorusGeometry(.47,.065,8,20,Math.PI),negro,x,.4,z,c);a.rotation.y=Math.PI/2}
@@ -525,7 +526,7 @@ for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
 moto.position.x=Math.max(-5,Math.min(5,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
 moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
-for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+curvaX(o.position.z)}
+for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<150)o.position.x=(i%2===0?-6.4:6.4)+desvioCarretera(o.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
 const X=[-4,0,4];
 reloj2+=dt;const fase=reloj2%12;estado=fase<6?0:fase<7.5?1:2;
@@ -551,8 +552,8 @@ if(Math.abs(dz)<gap){if(pol===pat&&dz<0)q.z=c.position.z+gap;else c.position.z=q
 caida-=dt;if(vivo&&caida<-2)for(const pol of[pat])if(pol.visible&&Math.abs(pol.position.z)<2.4&&Math.abs(pol.position.x-moto.position.x)<1.5){caida=2.2;pol.visible=false;golpe(.8,.7);decir('¡Te caíste! Ya te levantas');break}
 if(caida>0)vel=0
 for(const c of carros){const u=c.userData,p=c.position;
-p.z+=paso*1.2-14*dt;
-if(p.z>20){p.z-=144;u.sig=null}else if(p.z<-124){p.z+=144;u.sig=null}
+const zAnterior=p.z;p.z+=paso*1.2-14*dt;
+if(p.z>20){p.z-=144;u.sig=null;p.x=X[u.carril]+desvioCarretera(p.z)}else if(p.z<-124){p.z+=144;u.sig=null;p.x=X[u.carril]+desvioCarretera(p.z)}else p.x+=desvioCarretera(p.z)-desvioCarretera(zAnterior)
 if(estado===2&&p.z-u.L<sem.position.z+1&&p.z-u.L>sem.position.z-2)p.z=sem.position.z+1+u.L;
 // frena detrás de la moto o de otro carro
 if(p.z>0&&p.z<u.L+3.9&&vel<12&&Math.abs(p.x-moto.position.x)<1.6)p.z=Math.max(p.z,u.L+2.9);
@@ -564,7 +565,7 @@ if(l!==undefined){u.sig=l;u.espera=.25}}
 // cambio de carril: primero la direccional, luego se mueve
 if(u.sig===null){u.t-=dt;if(u.t<0){u.t=2+Math.random()*5;const l=u.carril+(u.carril===1?(Math.random()<.5?-1:1):u.carril?-1:1);
 if(p.z<-30&&!carros.some(o=>o!==c&&(o.userData.carril===l||o.userData.sig===l)&&Math.abs(o.position.z-p.z)<14)){u.sig=l;u.espera=1.2}}}
-else{u.espera-=dt;if(u.espera<0){const d=X[u.sig]-p.x;p.x+=Math.sign(d)*Math.min(Math.abs(d),3.5*dt);if(Math.abs(d)<.05){p.x=X[u.sig];u.carril=u.sig;u.sig=null}}}
+else{u.espera-=dt;if(u.espera<0){const objetivo=X[u.sig]+desvioCarretera(p.z),d=objetivo-p.x;p.x+=Math.sign(d)*Math.min(Math.abs(d),3.5*dt);if(Math.abs(d)<.05){p.x=objetivo;u.carril=u.sig;u.sig=null}}}
 const lado=u.sig===null?0:Math.sign(u.sig-u.carril),enc=Math.floor(performance.now()/300)%2===0;
 u.izq.visible=lado<0&&enc;u.der.visible=lado>0&&enc;
 const dx=moto.position.x-p.x;if(vivo&&Math.abs(p.z)<u.L+.5&&Math.abs(dx)<1.2){
