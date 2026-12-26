@@ -208,6 +208,36 @@ for(const x of[-1,1]){perfil([[-.48,.72],[-.38,1.08,-.12,1.12],[.28,1.02],[.62,.
   tubo([x*.245,.92,-.18],[x*.255,.83,.48],.018,luz('#d9f4df'),moto);
   bloque(.035,.035,.34,negro,x*.267,.78,.25,moto)}
 bloque(.12,.045,.06,luz('#eaffee'),0,1.17,-1.14,moto);
+// Detalles mecánicos y acabados de la superbike
+const metalMoto=pint('#858d98',.88,.24),metalNegro=pint('#252a32',.72,.32),carbono=pint('#101318',.38,.42),luzFrontal=luz('#f5fff0');
+bloque(.48,.32,.62,metalNegro,0,.68,.05,moto); // bloque del motor
+bloque(.34,.16,.4,metalMoto,0,.55,-.05,moto);
+for(const x of[-1,1]){
+  // discos de freno y pinzas
+  const discoF=pieza(new THREE.TorusGeometry(.29,.025,8,32),metalMoto,x*.125,.45,-.85,moto);discoF.rotation.y=Math.PI/2;
+  const discoT=pieza(new THREE.TorusGeometry(.25,.022,8,32),metalMoto,x*.105,.45,.8,moto);discoT.rotation.y=Math.PI/2;
+  bloque(.12,.18,.16,luz('#b72e32'),x*.19,.48,-.82,moto);
+  // basculante, cadena y protector lateral
+  tubo([x*.12,.48,.72],[x*.18,.72,.05],.055,metalMoto,moto);
+  tubo([x*.19,.55,.72],[x*.19,.55,-.02],.018,metalNegro,moto);
+  perfil([[-.62,.68],[-.42,.92,-.12,1.02],[.2,.94],[.52,.72],[.1,.62],[-.62,.68]],.025,carbono,moto,.012).position.x=x*.255;
+  // espejos y soportes
+  tubo([x*.3,1.22,-.55],[x*.48,1.48,-.72],.025,metalMoto,moto);
+  const espejo=pieza(new THREE.SphereGeometry(.11,16,10),negro,x*.5,1.49,-.73,moto);espejo.scale.set(.28,.72,1.2);
+}
+// escape metálico y silenciador trasero
+tubo([.22,.55,.28],[.3,.48,.95],.075,metalMoto,moto);
+const escape=pieza(new THREE.CylinderGeometry(.09,.12,.48,16),carbono,.3,.48,1.15,moto);escape.rotation.x=Math.PI/2;
+pieza(new THREE.CircleGeometry(.075,16),metalMoto,.3,.48,1.395,moto).rotation.x=0;
+// asiento y colín deportivo
+bloque(.38,.13,.62,carbono,0,1.02,.52,moto);
+perfil([[.45,1.02],[.82,1.12,.95,1.28],[1.22,1.18],[1.12,.88],[.55,.86],[.45,1.02]],.34,rojo,moto,.045);
+bloque(.3,.08,.05,luz('#ff3348'),0,1.18,1.2,moto);
+// aletas y entradas de aire del carenado
+for(const x of[-1,1]){
+  perfil([[.12,.92],[.45,1.03,.7,1.02],[.83,.88],[.45,.84],[.12,.92]],.025,carbono,moto,.01).position.x=x*.24;
+  for(let k=0;k<3;k++)bloque(.025,.025,.18,metalMoto,x*.27,.83-k*.055,-.1,moto);
+}
 // piloto
 tubo([0,1.15,.3],[0,1.68,-.2],.23,traje,moto);
 pieza(new THREE.SphereGeometry(.24,20,14),traje,0,1.66,-.18,moto);
