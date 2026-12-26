@@ -213,8 +213,22 @@ tubo([0,1.15,.3],[0,1.68,-.2],.23,traje,moto);
 pieza(new THREE.SphereGeometry(.24,20,14),traje,0,1.66,-.18,moto);
 for(const x of[-1,1]){tubo([x*.27,1.65,-.18],[x*.42,1.4,-.3],.085,traje,moto);tubo([x*.42,1.4,-.3],[x*.4,1.2,-.55],.07,traje,moto);
 tubo([x*.15,1.12,.3],[x*.32,.95,-.2],.12,traje,moto);tubo([x*.32,.95,-.2],[x*.3,.5,.2],.09,traje,moto)}
-pieza(new THREE.SphereGeometry(.27,28,20),pint('#ffc53d'),0,2.02,-.32,moto);
-pieza(new THREE.SphereGeometry(.278,28,10,0,Math.PI*2,1.3,.45),vidrio,0,2.02,-.32,moto);
+// Casco integral, visor oscuro y detalles del piloto
+const casco=pint('#202832',.62,.22),visorPiloto=pint('#101923',.82,.12),cuero=pint('#11151b',.18,.72),costura=pint('#d6d9df',.25,.55),acento=pint('#159447',.35,.3);
+const shell=pieza(new THREE.SphereGeometry(.305,32,24),casco,0,2.02,-.32,moto);shell.scale.set(1,1.08,1.12);
+const vis=pieza(new THREE.SphereGeometry(.309,32,20,Math.PI,Math.PI,.58,.78),visorPiloto,0,2.035,-.325,moto);vis.scale.set(1.01,1.04,1.08);
+pieza(new THREE.SphereGeometry(.105,20,14),casco,0,1.84,-.49,moto);
+bloque(.24,.035,.025,acento,0,2.29,-.31,moto);
+for(const x of[-1,1]){
+  // hombros, protecciones de brazos, guantes y botas
+  const hom=pieza(new THREE.SphereGeometry(.16,18,14),cuero,x*.27,1.61,-.18,moto);hom.scale.set(1.15,.82,1);
+  pieza(new THREE.SphereGeometry(.105,16,12),casco,x*.4,1.2,-.55,moto);
+  pieza(new THREE.SphereGeometry(.095,16,12),cuero,x*.31,.91,-.2,moto);
+  const bota=pieza(new THREE.SphereGeometry(.14,18,12),cuero,x*.3,.49,.2,moto);bota.scale.set(1,.72,1.45);
+  bloque(.055,.22,.035,costura,x*.405,1.34,-.43,moto);
+}
+const espalda=pieza(new THREE.SphereGeometry(.22,20,16),cuero,0,1.47,-.12,moto);espalda.scale.set(1.05,1.05,.65);
+bloque(.13,.24,.035,acento,0,1.49,-.34,moto);
 // carros: sedán, deportivo y camioneta
 const carros=[],colores=['#1e90ff','#f4f4f8','#7b3fe4','#ff7a1a','#0fb58a','#c9ccd6','#20202a'];
 for(let i=0;i<12;i++){const g=new THREE.Group(),m=pint(colores[i%7]),t=i%4,alto=[0,-.12,.3,.1][t];
