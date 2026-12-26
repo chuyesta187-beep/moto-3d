@@ -262,6 +262,24 @@ function detalleMoto(){
   }
 }
 detalleMoto();
+// Acabados adicionales de motocicleta: horquilla, transmisión y ópticas
+for(const x of[-.14,.14]){
+  tubo([x,.48,.78],[x,.98,-.68],.052,cromo,moto);
+  tubo([x,.98,-.68],[x*1.15,1.18,-.78],.035,metalOscuro,moto);
+}
+tubo([-.19,.43,.82],[-.19,.43,-.82],.025,metalOscuro,moto);
+tubo([-.2,.43,-.82],[.2,.43,-.82],.025,metalOscuro,moto);
+pieza(new THREE.BoxGeometry(.3,.12,.055),luz('#fff4ce'),0,1.18,-1.13,moto);
+pieza(new THREE.BoxGeometry(.16,.035,.025),luz('#ff3b32'),0,1.28,1.18,moto);
+for(const w of ruedas){
+  for(let j=0;j<16;j++){
+    const a=j*Math.PI/8;
+    const huella=pieza(new THREE.BoxGeometry(.045,.025,.13),goma,0,Math.sin(a)*.445,Math.cos(a)*.445,w);
+    huella.rotation.x=-a;
+  }
+}
+pieza(new THREE.SphereGeometry(.245,20,12,0,Math.PI*2,1.25,.45),pint('#101a2c',.65,.12),0,2.02,-.32,moto);
+
 carros.forEach((g,i)=>{
   const L=g.userData.L;
   // Discos y centros metálicos visibles en cada rueda
@@ -299,9 +317,31 @@ carros.forEach((g,i)=>{
     bloque(1.28,.035,.045,cromo,0,1.79,.25,g);
     bloque(.36,.045,.025,luz('#ff3038'),0,1.04,2.08,g);
   }
+  // Cristales laterales divididos, limpiaparabrisas y detalles de carrocería
+  if(L<=2){
+    for(const x of[-1,1]){
+      for(const z of[-.18,.72])bloque(.025,.43,.025,metalOscuro,x*.99,1.36,z,g);
+      tubo([x*.45,1.62,-.82],[x*.45,1.62,-.18],.012,negro,g);
+      bloque(.16,.035,.055,cromo,x*1.015,.99,-.12,g);
+      bloque(.12,.025,.04,cromo,x*1.015,.99,.72,g);
+    }
+    bloque(.7,.035,.025,metalOscuro,0,1.62,-.92,g);
+    bloque(.7,.035,.025,metalOscuro,0,1.62,-.72,g);
+    for(const x of[-.78,.78]){
+      pieza(new THREE.BoxGeometry(.28,.055,.04),luz('#fff9df'),x,.83,-2.13,g);
+      pieza(new THREE.BoxGeometry(.25,.045,.035),luz('#ff3038'),x,.82,2.12,g);
+    }
+  }else{
+    // Ventanas, juntas y luces laterales en buses y camiones
+    for(const x of[-1.115,1.115]){
+      for(let z=-L+.55;z<L;z+=1.2)bloque(.035,.045,.08,metalOscuro,x,2.02,z,g);
+      bloque(.035,.06,L*1.65,cromo,x,.78,0,g);
+      for(const z of[-L+.35,L-.35])bloque(.05,.22,.05,luz('#ffb32e'),x,1.1,z,g);
+    }
+    bloque(1.5,.06,.04,metalOscuro,0,.55,L+.02,g);
+  }
 });
-
-// direccionales
+\n// direccionales
 for(const c of carros)for(const[n,x]of[['izq',-.85],['der',.85]]){const g=new THREE.Group();
 for(const z of[-c.userData.L-.16,c.userData.L+.16])bloque(.3,.22,.1,luz('#ffb000'),x*(c.userData.L>2?1.2:1),.95,z,g);g.visible=false;c.add(g);c.userData[n]=g}
 // líneas de viento
