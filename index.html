@@ -853,7 +853,7 @@ function clima(dt){
  tc+=dt;
  if(tc>=cambioClima){tc=0;cambioClima=32+Math.random()*38;let siguiente;do{siguiente=Math.floor(Math.random()*climas.length)}while(siguiente===climaIndex);climaIndex=siguiente}
  const i=climaIndex,[nom,col,a,b,amb,so,osc,llu,intensidad]=climas[i],k=Math.min(1,dt*.8);
- if(i!==actual){actual=i;tiempo.textContent=nom+(osc?' · luces encendidas':'');bombillo.color.set(osc?'#ffe9a0':'#555566');disco.material.color.set(i===2?'#e8ecff':'#ffd873');disco.visible=i<3}
+ if(i!==actual){actual=i;tiempo.textContent=nom+(osc?' · luces encendidas':'');bombillo.color.set(osc?'#ffe9a0':'#555566');disco.material.color.set(i===4?'#e8ecff':'#ffd873');disco.visible=i<3||i===4}
  cielo.set(col);S.background.lerp(cielo,k);S.fog.color.copy(S.background);S.fog.near+=(a-S.fog.near)*k;S.fog.far+=(b-S.fog.far)*k;
  S.children[0].intensity+=(amb-S.children[0].intensity)*k;sol.intensity+=(so-sol.intensity)*k;
  for(const l of luces)l.visible=!!osc;
