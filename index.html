@@ -245,6 +245,18 @@ const pint=(c,m=.45,r=.25)=>new THREE.MeshStandardMaterial({color:c,metalness:m,
  for(let i=0;i<8;i++)crearCiclista(i%2?1:-1,-35-i*31,i);
  const tiposCiudad=['casa','tienda','hotel','civil','casa','tienda','civil','hotel'];
 for(let i=0;i<20;i++)edificio(tiposCiudad[i%tiposCiudad.length],i%2?1:-1,-18-i*13);
+ // Paisajes nuevos: puente elevado, playa, aeropuerto y tren regional.
+ const paisajesNuevos=[];
+ function paisaje(g,z,lado){g.position.set(desvioCarretera(z)+(lado||0)*25,0,z);S.add(g);paisajesNuevos.push({g,lado:lado||0});return g}
+ // Puente que cruza por encima de la carretera.
+ {const g=paisaje(new THREE.Group(),-330,0);caja(20,.7,5,'#59616d',0,9,0,g);caja(20,.12,5.2,'#aab2bd',0,9.42,0,g);for(const x of[-9.5,9.5]){caja(.8,9,.9,'#777f8b',x,4.5,0,g);caja(1.1,.25,1.2,'#454b57',x,.15,0,g)}for(let x=-8;x<=8;x+=2)caja(.1,.35,.12,'#f1d58a',x,9.7,2.2,g)}
+ // Playa con arena, mar y palmeras.
+ {const g=paisaje(new THREE.Group(),-610,1);caja(42,.12,95,'#d8c18a',13,-.12,-35,g);caja(48,.16,95,'#1686b5',39,-.22,-35,g);for(let i=0;i<5;i++){const x=9+i%3*5,z=-12-Math.floor(i/3)*24;const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.23,4,8),mat('#795335'));t.position.set(x,2,z);g.add(t);for(let k=0;k<5;k++){const h=new THREE.Mesh(new THREE.ConeGeometry(.4,2.8,5),mat('#28734b'));h.position.set(x+Math.cos(k*1.256)*.9,4,z+Math.sin(k*1.256)*.9);h.rotation.z=Math.PI/2;g.add(h)}}}
+ // Aeropuerto lejano con terminal, torre de control, pista y avión.
+ {const g=paisaje(new THREE.Group(),-900,-1);caja(34,3.5,15,'#b8c3cd',-16,1.7,-24,g);caja(36,.3,16,'#394b5d',-16,3.6,-24,g);for(let x=-29;x<0;x+=5)caja(3,1.4,.12,'#75b9d2',x,1.8,-16,g);caja(3,13,3,'#aab5c0',4,6.5,-30,g);caja(32,.08,8,'#34383e',-18,.02,-48,g);for(let x=-30;x<-4;x+=4)caja(.15,.03,.4,'#f5f1dc',x,.08,-48,g);const av=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,12,12),mat('#e7edf1'));av.rotation.x=Math.PI/2;av.position.set(-17,2,-39);g.add(av);caja(14,.15,2,'#d6dde5',-17,2,-39,g)}
+ // Tren regional con locomotora y vagones en una vía paralela.
+ {const g=paisaje(new THREE.Group(),-40,1);caja(3,.12,240,'#494b50',0,.03,-100,g);for(let z=15;z>-220;z-=3)caja(4,.12,.2,'#806b55',0,.12,z,g);for(const x of[-1.3,1.3])caja(.15,.16,240,'#aeb4bd',x,.22,-100,g);const tren=new THREE.Group();g.add(tren);for(let i=0;i<5;i++){const z=-i*8;caja(2.3,2.5,7,'#d94d3f',0,1.6,z,tren);caja(2.35,.25,7.1,'#344b68',0,.5,z,tren);for(const x of[-.75,.75])for(const zz of[-2,0,2])caja(.55,.8,.08,'#75b7d0',x,2,z+zz,tren);caja(2.35,.16,7.1,'#4a5260',0,2.9,z,tren)}g.userData.tren=tren}
+
 // modelos
 const negro=pint('#121118',.1,.8),cromo=pint('#d8dbe4',.8,.25),vidrio=pint('#1a2440',.7,.08),traje=pint('#211c36',.2,.6),metalOscuro=pint('#30343d',.75,.38);
 const luz=c=>new THREE.MeshBasicMaterial({color:c});
@@ -735,6 +747,7 @@ if(Math.abs(moto.position.x-desvioCarretera(0))>5.55){chocar();$('msg').textCont
 moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
 for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)};for(const b of ciclistas){b.position.z+=paso*1.05+dt*2.2;if(b.position.z>12)b.position.z=-235-Math.random()*35;b.position.x=b.userData.lado*8.35+desvioCarretera(b.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
+for(const e of paisajesNuevos){e.g.position.z+=paso*2.2;if(e.g.position.z>35)e.g.position.z-=1200;e.g.position.x=desvioCarretera(e.g.position.z)+e.lado*25;if(e.g.userData.tren)e.g.userData.tren.position.z-=dt*5}
 const X=[-4,0,4];
 reloj2+=dt;const fase=reloj2%12;estado=fase<6?0:fase<7.5?1:2;
 const antes=sem.position.z;sem.position.z+=paso*1.2;
