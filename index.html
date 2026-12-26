@@ -531,7 +531,7 @@ onkeydown=e=>{if(e.key==='ArrowLeft')dir=-1;if(e.key==='ArrowRight')dir=1};
 onkeyup=e=>{if(e.key==='ArrowLeft'&&dir<0||e.key==='ArrowRight'&&dir>0)dir=0};
 function tam(){const w=cont.clientWidth,h=cont.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
 addEventListener('resize',tam);tam();
-function chocar(){if(!vivo)return;golpe(.9,1);vivo=false;dir=0;const d=dist|0,ganadas=Math.floor(d/2000)*70000;monedas+=ganadas;if(d>record){record=d;try{localStorage.setItem('moto-record',d)}catch(e){}}try{localStorage.setItem('moto-monedas',monedas)}catch(e){}$('monedas').textContent='🪙 '+monedas;
+function chocar(){if(!vivo)return;golpe(.9,1);vivo=false;dir=0;const d=dist|0,ganadas=Math.floor(d*1000);monedas+=ganadas;if(d>record){record=d;try{localStorage.setItem('moto-record',d)}catch(e){}}try{localStorage.setItem('moto-monedas',monedas)}catch(e){}$('monedas').textContent='🪙 '+monedas;
 $('msg').textContent=`¡Fin del recorrido! ${ (d/1000).toFixed(2)} km recorridos. Ganaste ${ganadas} monedas. Saldo: ${monedas}. Récord: ${record} m.`;$('go').textContent='Jugar otra vez';$('menu').style.display='flex'}
 let primera=false;
 const cuerpo=moto.children.filter(o=>o.position.y>=1.28);
