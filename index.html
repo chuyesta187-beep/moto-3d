@@ -169,17 +169,27 @@ carreteraPos.needsUpdate=true;carretera.geometry.computeVertexNormals();carreter
 caja(200,.1,300,'#3f6b4f',0,-.2,-120);
 
 const disco=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMaterial({color:'#ffd873',fog:false}));disco.position.set(0,12,-200);S.add(disco);
-// Túneles de carretera: arcos repetidos que acompañan las curvas.
+// Túneles largos: interior oscuro, techo continuo y luces tenues espaciadas.
 const tuneles=[];
-for(let i=0;i<3;i++){const g=new THREE.Group();g.position.z=-95-i*95;const cx=desvioCarretera(g.position.z);g.position.x=cx;
-const piedra=mat('#55586a'),bordeTunel=mat('#85899a'),interior=mat('#202535');
-const forma=[];for(let j=0;j<=24;j++){const a=Math.PI*j/24;forma.push(new THREE.Vector3(Math.cos(a)*6.15,Math.sin(a)*6.1,0))}
-const arco=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forma),48,.48,8,false),piedra);arco.position.y=.15;g.add(arco);
-const marco=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forma.map(v=>new THREE.Vector3(v.x*.94,v.y*.94,v.z-.22))),48,.12,8,false),bordeTunel);marco.position.y=.15;g.add(marco);
-const techo=new THREE.Mesh(new THREE.BoxGeometry(12.3,1.1,15),interior);techo.position.set(0,6.15,-7.5);g.add(techo);
-for(const lado of[-1,1]){const pared=new THREE.Mesh(new THREE.BoxGeometry(.65,5.8,15),piedra);pared.position.set(lado*6.05,2.9,-7.5);g.add(pared);}
-for(let z=-2;z>-15;z-=4){const foco=new THREE.Mesh(new THREE.BoxGeometry(.55,.12,.8),new THREE.MeshBasicMaterial({color:'#ffe6a0'}));foco.position.set(0,5.45,z);g.add(foco)}
-S.add(g);tuneles.push(g)}
+for(let i=0;i<3;i++){
+ const g=new THREE.Group();g.position.z=-95-i*95;g.position.x=desvioCarretera(g.position.z-30);
+ const piedra=mat('#303342'),bordeTunel=mat('#55596a'),interior=mat('#080b14');
+ const forma=[];for(let j=0;j<=32;j++){const a=Math.PI*j/32;forma.push(new THREE.Vector3(Math.cos(a)*6.12,Math.sin(a)*6.05,0))}
+ const techo=new THREE.Mesh(new THREE.BoxGeometry(12.3,1.15,62),interior);techo.position.set(0,6.05,-31);g.add(techo);
+ for(const lado of[-1,1]){
+  const pared=new THREE.Mesh(new THREE.BoxGeometry(.72,5.9,62),piedra);pared.position.set(lado*6.02,2.9,-31);g.add(pared);
+  const franja=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,62),bordeTunel);franja.position.set(lado*5.64,.22,-31);g.add(franja);
+ }
+ const suelo=new THREE.Mesh(new THREE.BoxGeometry(12.1,.12,62),interior);suelo.position.set(0,-.08,-31);g.add(suelo);
+ for(let z=-1;z>=-61;z-=6){
+  const arco=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forma),48,.34,8,false),bordeTunel);arco.position.set(0,.12,z);g.add(arco);
+ }
+ for(let z=-5;z>=-58;z-=13){
+  const foco=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.1),new THREE.MeshBasicMaterial({color:'#b8a47a'}));foco.position.set(0,5.48,z);g.add(foco);
+  const luzTunel=new THREE.PointLight('#b99b67',.48,10,2);luzTunel.position.set(0,4.9,z);g.add(luzTunel);
+ }
+ S.add(g);tuneles.push(g);
+}
 const moviles=[];
 for(let i=0;i<30;i++){for(const x of[-2,2])moviles.push(caja(.15,.02,2.5,'#fff1d0',x,.01,-i*6));}
 for(let i=0;i<30;i++){const s=i%2?1:-1,a=new THREE.Group();caja(.4,1.5,.4,'#5a3a2a',0,.7,0,a);
