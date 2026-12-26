@@ -19,7 +19,10 @@ html,body{height:100%}
 body{background:#2b1d4e;color:#fff;font-family:'Racing Sans One',Impact,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #juego{position:relative;height:100%}
 canvas{display:block}
-#hud{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:1.6rem;text-shadow:0 2px 4px #0008}
+#hud{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;font-size:1.6rem;text-shadow:0 2px 4px #0008;gap:10px}
+#gasHud{font:700 12px system-ui,sans-serif;background:#101827d9;border:1px solid #ffffff66;border-radius:12px;padding:7px 9px;min-width:92px;display:flex;flex-direction:column;gap:4px}
+#gasHud i{height:6px;background:#ffffff35;border-radius:8px;overflow:hidden}
+#gasHud u{display:block;height:100%;width:100%;background:#48e29c;border-radius:8px;text-decoration:none;transition:width .2s}
 .ctl{position:absolute;bottom:28px;width:104px;height:104px;border-radius:28px;border:2px solid #ffffffa8;background:linear-gradient(145deg,#38435e,#151b2c 72%);box-shadow:inset 0 2px 0 #ffffff35,inset 0 -5px 0 #080d19,0 8px 0 #080d19,0 13px 22px #0009;display:grid;place-items:center;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;overflow:visible;transition:transform .09s,filter .12s,box-shadow .09s}
 .ctl svg{width:48px;height:48px;fill:none;stroke:#eaf4ff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 2px 2px #0008)}
 .control-icon{width:62px!important;height:62px!important;stroke:#eaf4ff!important;stroke-width:3.2!important;filter:drop-shadow(0 0 5px #49bfff) drop-shadow(0 2px 3px #000)!important}
@@ -92,7 +95,8 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 </head>
 <body>
 <div id="juego">
-<div id="hud"><span id="m">0 m</span><span id="v">0 km/h</span></div>
+<div id="hud"><span id="m">0 m</span><span id="v">0 km/h</span><span id="gasHud">GAS <b id="gasTxt">100%</b><i><u id="gasBar"></u></i></span></div>
+<button id="repostar" style="display:none;position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);z-index:4;padding:13px 22px;border:2px solid #ffe28a;border-radius:28px;background:linear-gradient(145deg,#f2a52d,#a85b16);color:#fff;font:1rem 'Racing Sans One',Impact,sans-serif;text-shadow:0 2px 3px #000;box-shadow:0 4px 12px #0009">REPOSTAR</button>
 <button class="ctl" id="izq" aria-label="Izquierda"><svg class="control-icon arrow" viewBox="0 0 64 64" aria-hidden="true"><path d="M39 9 16 32l23 23M17 32h31"/></svg></button>
 <button class="ctl" id="der" aria-label="Derecha"><svg class="control-icon arrow" viewBox="0 0 64 64" aria-hidden="true"><path d="m25 9 23 23-23 23M47 32H17"/></svg></button>
 <button class="ctl" id="ace"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><path d="M16 55h12l8-15h27l8 15h9v18H16zM35 40V27q0-7 7-7h12q7 0 7 7v13M42 29h12M22 61h50M28 73v5m38-5v5M75 18l8-8m-1 20 10-2"/></svg><b>Acelerar</b></button>
@@ -170,6 +174,22 @@ function edificio(tipo,lado,z){
 }
 const tiposCiudad=['casa','tienda','hotel','civil','casa','tienda','civil','hotel'];
 for(let i=0;i<20;i++)edificio(tiposCiudad[i%tiposCiudad.length],i%2?1:-1,-18-i*13);
+// Gasolineras a los lados de la carretera
+const gasolineras=[];
+function crearGasolinera(lado,z){
+ const g=new THREE.Group(),techo=pint('#e8eaf0',.25,.4),rojoGas=pint('#d83b32',.25,.35),blancoGas=pint('#f1f2f4',.1,.5);
+ caja(8,.35,5,'#e6e4dc',0,3.4,0,g);caja(8,.18,5,rojoGas,0,3.67,0,g);
+ for(const x of[-3.3,3.3])caja(.25,3.3,.25,'#59616d',x,1.7,0,g);
+ caja(5,2.5,3,'#d8dce3',0,1.25,-4.2,g);caja(5.1,.3,3.1,rojoGas,0,2.55,-4.2,g);
+ for(const x of[-2.3,0,2.3]){
+  caja(.8,1.45,.65,blancoGas,x,.75,.1,g);caja(.62,.42,.08,'#26364b',x,1.12,.44,g);
+  caja(.22,.12,.1,'#50d7a1',x,1.12,.5,g);tubo([x+.25,1.2,.35],[x+.48,.75,.35],.035,negro,g);
+ }
+ const letrero=caja(2.8,.65,.12,rojoGas,0,3.1,-5.78,g);
+ caja(2.45,.34,.04,blancoGas,0,3.1,-5.7,g);
+ g.position.set(lado*11.5,0,z);g.userData.lado=lado;S.add(g);gasolineras.push(g);
+}
+crearGasolinera(-1,-105);crearGasolinera(1,-285);
 // modelos
 const pint=(c,m=.45,r=.25)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const negro=pint('#121118',.1,.8),cromo=pint('#d8dbe4',.8,.25),vidrio=pint('#1a2440',.7,.08),traje=pint('#211c36',.2,.6),metalOscuro=pint('#30343d',.75,.38);
@@ -318,12 +338,12 @@ sol.castShadow=true;sol.intensity=1.3;sol.shadow.mapSize.set(2048,2048);
 Object.assign(sol.shadow.camera,{left:-15,right:15,top:30,bottom:-30});sol.position.set(-8,18,6);sol.target.position.set(0,0,-18);S.add(sol.target);
 S.children[0].intensity=.85;carretera.receiveShadow=true;
 for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(new THREE.Vector3(desvioCarretera(z)+lado*6.05,.12,z));const borde=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos),120,.055,6,false),mat('#cfd2da'));S.add(borde);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',lado*6.4,.35,-i*6))}
-let vivo=false,dist=0,vel=0,dir=0,record=0;
+let vivo=false,dist=0,vel=0,dir=0,record=0,gasolina=100,estacionCerca=null;
 try{record=+localStorage.getItem('moto-record')||0}catch(e){}
 const filas=[];let libre=1,ace=0,fre=0,tur=0,carga=3;
 function poner(f){libre=Math.max(0,Math.min(2,libre+(Math.random()*3|0)-1));
 [0,1,2].filter(l=>l!==libre).forEach((l,j)=>f.c[j].position.x=[-4,0,4][l]+desvioCarretera(f.z))}
-function reiniciar(){dist=0;vel=0;dir=0;ace=fre=tur=0;carga=3;libre=1;moto.position.x=0;filas.length=0;
+function reiniciar(){dist=0;vel=0;dir=0;ace=fre=tur=0;carga=3;gasolina=100;estacionCerca=null;$("repostar").style.display="none";libre=1;moto.position.x=0;filas.length=0;
 for(let i=0;i<6;i++){const f={z:-40-i*24,c:[carros[i*2],carros[i*2+1]]};poner(f);f.c.forEach(c=>{c.position.z=f.z;Object.assign(c.userData,{carril:[-4,0,4].indexOf(c.position.x-desvioCarretera(f.z)),sig:null,t:1+Math.random()*4})});filas.push(f)}}
 // acabados de los carros
 carros.forEach((c,i)=>{if(c.userData.L>2)return;const t=i%4,pintura=c.children[0].material,techo=[1.6,1.48,1.75,1.7][t];
@@ -517,6 +537,16 @@ const sirena=[-.4,.4].map(x=>bloque(.6,.18,.3,luz('#ff2a2a'),x,1.82,.3,poli));
 const pat=poli.clone(true);S.add(pat);
 const aviso=document.createElement('div');aviso.style.cssText='position:absolute;top:58px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1.2rem;color:#ffd21f;text-shadow:0 2px 4px #000;pointer-events:none';cont.insertBefore(aviso,$('menu'));
 function decir(t){aviso.textContent=t;clearTimeout(tAviso);tAviso=setTimeout(()=>aviso.textContent='',3000)}
+function actualizarGasolina(){
+ const porcentaje=Math.max(0,Math.ceil(gasolina));
+ $('gasTxt').textContent=porcentaje+'%';$('gasBar').style.width=porcentaje+'%';
+ $('gasBar').style.background=porcentaje<20?'#ff5d59':porcentaje<45?'#ffd15c':'#48e29c';
+}
+$('repostar').onclick=()=>{
+ if(!vivo||!estacionCerca||vel>3)return;
+ gasolina=100;actualizarGasolina();$('repostar').style.display='none';estacionCerca=null;
+ decir('Tanque lleno. ¡Buen viaje!');
+};
 // policías en el semáforo y tres peatones
 function persona(ropa,x,z,p){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);
 for(const k of[-.16,.16])tubo([k,0,0],[k,.9,0],.12,azul,g);tubo([0,.9,0],[0,1.6,0],.26,pint(ropa,.1,.7),g);
@@ -600,12 +630,21 @@ let paso=0;
 if(vivo){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const meta=fre?0:turbo?52:ace?42:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.2:.6));if(vel<.3&&!meta)vel=0;
 paso=vel*dt;dist+=paso*1.5;
+ if(vel>1&&gasolina>0)gasolina=Math.max(0,gasolina-dt*(.055+vel*.0017));
+ if(gasolina<=0){vel=Math.max(0,vel-dt*10);if(vel<.5)vel=0;if(!window.sinGasAvisado){decir('Te quedaste sin gasolina. Busca una gasolinera');window.sinGasAvisado=true}}
+ else window.sinGasAvisado=false;
+ actualizarGasolina();
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
 moto.position.x=Math.max(-5,Math.min(5,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
 moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
 for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
+ for(const g of gasolineras){g.position.z+=paso*2.2;while(g.position.z>12)g.position.z-=360;g.position.x=g.userData.lado*11.5+desvioCarretera(g.position.z)}
+ estacionCerca=gasolineras.find(g=>Math.abs(g.position.z)<5)||null;
+ const puedeRepostar=!!estacionCerca&&vel<3&&gasolina<100;
+ $('repostar').style.display=puedeRepostar?'block':'none';
+ if(estacionCerca&&vel<3&&gasolina<100)decir('Gasolinera: detente y pulsa REPOSTAR');
 const X=[-4,0,4];
 reloj2+=dt;const fase=reloj2%12;estado=fase<6?0:fase<7.5?1:2;
 const antes=sem.position.z;sem.position.z+=paso*1.2;
@@ -651,7 +690,7 @@ if(vel>28)chocar();else{if(performance.now()-ultimoGolpe>400){ultimoGolpe=perfor
 const rap=vivo?Math.max(0,(vel-14)/38):0;
 for(const l of viento){l.visible=rap>.25;l.scale.z=.5+rap*2}
 $('m').textContent=(dist|0)+' m';$('v').textContent=(vivo?vel*5|0:0)+' km/h';
-$('tur').style.opacity=.4+carga*.2;
+$('tur').style.opacity=.4+carga*.2;if(gasolina<=0)$('ace').style.opacity='.45';else $('ace').style.opacity='.96';
 const base=C.aspect<1?80:62;C.fov+=(base+rap*28-C.fov)*Math.min(1,dt*4);C.updateProjectionMatrix();
 const temblor=rap*.04*(Math.random()-.5);
 if(arrastreCamara===null)giroCamara*=Math.max(0,1-dt*3.5);
