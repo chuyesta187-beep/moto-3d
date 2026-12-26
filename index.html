@@ -189,26 +189,23 @@ caja(200,.1,300,'#3f6b4f',0,-.2,-120);
 
 const disco=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMaterial({color:'#ffd873',fog:false}));disco.position.set(0,12,-200);S.add(disco);
 // Túneles largos: interior oscuro, techo continuo y luces tenues espaciadas.
-// Túneles largos sobre la carretera: techo alto, laterales amplios y calzada libre para atravesarlos.
+// Túneles sobre la calzada, de borde a borde, dejando libre el paso de la moto.
 const tuneles=[];
 for(let i=0;i<3;i++){
- const g=new THREE.Group();
- g.position.z=-1000-i*1000;
- g.position.x=desvioCarretera(g.position.z-75);
+ const g=new THREE.Group();g.position.z=-1000-i*1000;g.position.x=desvioCarretera(g.position.z-75);
  const piedra=mat('#303342'),bordeTunel=mat('#55596a'),interior=mat('#080b14');
- const forma=[];for(let j=0;j<=40;j++){const a=Math.PI*j/40;forma.push(new THREE.Vector3(Math.cos(a)*7.3,Math.sin(a)*7.15,0))}
- const techo=new THREE.Mesh(new THREE.BoxGeometry(15.2,1.15,150),interior);techo.position.set(0,7.15,-75);g.add(techo);
+ const forma=[];for(let j=0;j<=40;j++){const a=Math.PI*j/40;forma.push(new THREE.Vector3(Math.cos(a)*6.35,Math.sin(a)*6.15,0))}
+ const techo=new THREE.Mesh(new THREE.BoxGeometry(12.8,1.05,150),interior);techo.position.set(0,6.2,-75);g.add(techo);
  for(const lado of[-1,1]){
-  const pared=new THREE.Mesh(new THREE.BoxGeometry(.72,7,150),piedra);pared.position.set(lado*7.12,3.45,-75);g.add(pared);
-  const franja=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,150),bordeTunel);franja.position.set(lado*6.72,.22,-75);g.add(franja);
+  const pared=new THREE.Mesh(new THREE.BoxGeometry(.48,6.15,150),piedra);pared.position.set(lado*6.16,3.05,-75);g.add(pared);
+  const franja=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,150),bordeTunel);franja.position.set(lado*5.88,.22,-75);g.add(franja);
  }
- // Sin suelo: la carretera y las ruedas permanecen libres dentro del túnel.
  for(let z=-1;z>=-149;z-=7){
-  const arco=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forma),48,.34,8,false),bordeTunel);arco.position.set(0,.12,z);g.add(arco);
+  const arco=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forma),48,.27,8,false),bordeTunel);arco.position.set(0,.12,z);g.add(arco);
  }
  for(let z=-6;z>=-145;z-=18){
-  const foco=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.1),new THREE.MeshBasicMaterial({color:'#b8a47a'}));foco.position.set(0,6.55,z);g.add(foco);
-  const luzTunel=new THREE.PointLight('#b99b67',.48,12,2);luzTunel.position.set(0,5.9,z);g.add(luzTunel);
+  const foco=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.1),new THREE.MeshBasicMaterial({color:'#b8a47a'}));foco.position.set(0,5.65,z);g.add(foco);
+  const luzTunel=new THREE.PointLight('#b99b67',.48,12,2);luzTunel.position.set(0,5.1,z);g.add(luzTunel);
  }
  S.add(g);tuneles.push(g);
 }
@@ -447,7 +444,7 @@ sol.castShadow=true;sol.intensity=1.3;sol.shadow.mapSize.set(2048,2048);
 Object.assign(sol.shadow.camera,{left:-15,right:15,top:30,bottom:-30});sol.position.set(-8,18,6);sol.target.position.set(0,0,-18);S.add(sol.target);
 S.children[0].intensity=.85;carretera.receiveShadow=true;
 for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(new THREE.Vector3(desvioCarretera(z)+lado*6.05,.12,z));const borde=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos),120,.055,6,false),mat('#cfd2da'));S.add(borde);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',lado*6.4,.35,-i*6))}
-let vivo=false,dist=0,vel=0,dir=0,record=0,monedas=0,velocidadMaxima=340,modoMundo=false;
+let vivo=false,dist=0,vel=0,dir=0,record=0,monedas=0,velocidadMaxima=300,modoMundo=false;
 try{record=+localStorage.getItem('moto-record')||0;monedas=+localStorage.getItem('moto-monedas')||0;localStorage.removeItem('moto-nivel-velocidad');localStorage.removeItem('moto-modelo');localStorage.removeItem('moto-nmas')}catch(e){}
 $('monedas').textContent='🪙 '+monedas;
 function pintarMoto(){const paleta=['#00d957','#00ff70'];moto.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(!m||!m.color)continue;const h='#'+m.color.getHexString();if(['#00d957','#00ff70'].includes(h))m.color.set(paleta[h==='#00d957'?0:1]);}});}pintarMoto();
@@ -616,9 +613,13 @@ $('msg').textContent=`¡Fin del recorrido! ${ (d/1000).toFixed(2)} km recorridos
 let primera=false;
 const cuerpo=moto.children.filter(o=>o.position.y>=1.28);
 $('vista').onclick=()=>{primera=!primera;moto.visible=!primera;mando.visible=primera;$('vista').textContent=primera?'Vista: 1.ª persona':'Vista: 3.ª persona'};
-let sir,au,motor,filtro,vm,vv,maestro,mudo=false;
+let sir,au,motor,filtro,vm,vv,maestro,mudo=false,musica=[];
 function audio(){try{if(au){au.resume();return}au=new(window.AudioContext||window.webkitAudioContext)();
 maestro=au.createGain();maestro.gain.value=mudo?0:1;maestro.connect(au.destination);
+ // Música ambiental original sintetizada: acordes suaves de fondo, sin archivos externos.
+ const busMusica=au.createGain();busMusica.gain.value=.045;busMusica.connect(maestro);
+ [110,164.81,220,261.63].forEach((hz,i)=>{const o=au.createOscillator(),g=au.createGain();o.type='sine';o.frequency.value=hz;g.gain.value=i===0?.32:.16;o.connect(g).connect(busMusica);o.start();musica.push(o)});
+
 bocina=au.createGain();bocina.gain.value=0;bocina.connect(maestro);for(const h of[400,505]){const o=au.createOscillator();o.type='square';o.frequency.value=h;o.connect(bocina);o.start()}
 filtro=au.createBiquadFilter();filtro.type='lowpass';vm=au.createGain();vm.gain.value=0;filtro.connect(vm).connect(maestro);
 motor=[['sawtooth',1],['square',.5]].map(([t,k])=>{const o=au.createOscillator();o.type=t;o.k=k;o.connect(filtro);o.start();return o});
