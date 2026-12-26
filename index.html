@@ -51,6 +51,43 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 #juego #ace{width:118px;height:118px;right:18px;bottom:20px}#juego #fre{width:96px;height:96px;right:156px;bottom:20px}
 #juego #tur{right:30px;bottom:154px}#juego #pit{right:158px;bottom:134px}#juego #pic{left:30px;bottom:148px}
 #juego .ctl.on{opacity:1;transform:translateY(5px) scale(.97);filter:brightness(1.3)}
+
+/* Controles compactos para móvil */
+#juego .ctl{
+  width:64px!important;height:64px!important;min-width:64px;
+  border-radius:50%;padding:5px!important;bottom:12px!important;
+  border:1.5px solid #b9cce8!important;
+  background:linear-gradient(145deg,#35435b,#182235)!important;
+  box-shadow:inset 0 1px 3px #ffffff25,0 3px 7px #0008!important;
+  overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:0;
+}
+#juego .ctl .control-icon{
+  width:34px!important;height:34px!important;
+  stroke-width:3!important;filter:none!important;
+}
+#juego .ctl b{
+  font:700 8px system-ui,sans-serif!important;
+  line-height:10px;letter-spacing:0!important;
+  text-shadow:none!important;margin-top:1px;
+}
+#juego #izq,#juego #der{width:66px!important;height:66px!important;bottom:12px!important}
+#juego #izq{left:12px!important}
+#juego #der{left:88px!important}
+#juego #izq .control-icon,#juego #der .control-icon{
+  width:42px!important;height:42px!important;stroke-width:3!important;
+}
+#juego #ace{width:68px!important;height:68px!important;right:12px!important;bottom:12px!important;border-color:#76dcb9!important;background:linear-gradient(145deg,#168d70,#105b50)!important}
+#juego #fre{right:88px!important;bottom:12px!important;border-color:#e99a9a!important;background:linear-gradient(145deg,#b94a57,#762b3d)!important}
+#juego #tur{right:12px!important;bottom:88px!important;border-color:#9ebcff!important;background:linear-gradient(145deg,#3569c5,#203d78)!important}
+#juego #pit{right:88px!important;bottom:88px!important;border-color:#9eddea!important;background:linear-gradient(145deg,#347f98,#205568)!important}
+#juego #pic{left:12px!important;bottom:88px!important;border-color:#b7a1df!important;background:linear-gradient(145deg,#7050a3,#44316c)!important}
+#juego .ctl.on,#juego .ctl:active{
+  transform:translateY(2px) scale(.96)!important;
+  box-shadow:inset 0 2px 5px #0008,0 1px 3px #0008!important;
+  filter:brightness(1.12);
+}
+
 </style>
 </head>
 <body>
