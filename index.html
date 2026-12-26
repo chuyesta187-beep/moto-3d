@@ -188,28 +188,15 @@ carreteraPos.needsUpdate=true;carretera.geometry.computeVertexNormals();carreter
 caja(200,.1,300,'#3f6b4f',0,-.2,-120);
 
 const disco=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMaterial({color:'#ffd873',fog:false}));disco.position.set(0,12,-200);S.add(disco);
-// Túneles largos: interior oscuro, techo continuo y luces tenues espaciadas.
-// Túneles sobre la calzada, de borde a borde, dejando libre el paso de la moto.
-const tuneles=[];
-for(let i=0;i<3;i++){
- const g=new THREE.Group();g.position.z=-1000-i*1000;g.position.x=desvioCarretera(g.position.z-75);
- const piedra=mat('#303342'),bordeTunel=mat('#55596a'),interior=mat('#080b14');
- const forma=[];for(let j=0;j<=40;j++){const a=Math.PI*j/40;forma.push(new THREE.Vector3(Math.cos(a)*6.35,Math.sin(a)*6.15,0))}
- const techo=new THREE.Mesh(new THREE.BoxGeometry(12.8,1.05,150),interior);techo.position.set(0,6.2,-75);g.add(techo);
- for(const lado of[-1,1]){
-  const pared=new THREE.Mesh(new THREE.BoxGeometry(.48,6.15,150),piedra);pared.position.set(lado*6.16,3.05,-75);g.add(pared);
-  const franja=new THREE.Mesh(new THREE.BoxGeometry(.08,.16,150),bordeTunel);franja.position.set(lado*5.88,.22,-75);g.add(franja);
- }
- for(let z=-1;z>=-149;z-=7){
-  const arco=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(forma),48,.27,8,false),bordeTunel);arco.position.set(0,.12,z);g.add(arco);
- }
- for(let z=-6;z>=-145;z-=18){
-  const foco=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,1.1),new THREE.MeshBasicMaterial({color:'#b8a47a'}));foco.position.set(0,5.65,z);g.add(foco);
-  const luzTunel=new THREE.PointLight('#b99b67',.48,12,2);luzTunel.position.set(0,5.1,z);g.add(luzTunel);
- }
- S.add(g);tuneles.push(g);
-}
-const moviles=[];
+// Túneles curvos mejorados, con bóveda, iluminación y paredes continuas.
+ const tuneles=[];
+ for(let i=0;i<3;i++){const g=new THREE.Group();g.position.z=-1000-i*1000;g.position.x=desvioCarretera(g.position.z-75);const piedra=mat('#343746'),metal=mat('#687080');
+ for(let z=-5;z>=-145;z-=10){const x=desvioCarretera(g.position.z+z)-g.position.x;const techo=new THREE.Mesh(new THREE.BoxGeometry(12.4,1.05,10.4),mat('#090d18'));techo.position.set(x,6.15,z);g.add(techo);
+ for(const lado of[-1,1]){const pared=new THREE.Mesh(new THREE.BoxGeometry(.5,6.1,10.4),piedra);pared.position.set(x+lado*6.05,3,z);g.add(pared);const guia=new THREE.Mesh(new THREE.BoxGeometry(.1,.18,10.2),new THREE.MeshBasicMaterial({color:lado===-1?'#f3d477':'#dce7ff'}));guia.position.set(x+lado*5.76,.2,z);g.add(guia)}
+ const pts=[];for(let j=0;j<=24;j++){const q=Math.PI*j/24;pts.push(new THREE.Vector3(x+Math.cos(q)*5.95,.25+Math.sin(q)*5.75,z))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.16,6,false),metal));
+ const foco=new THREE.Mesh(new THREE.BoxGeometry(.8,.13,1.2),new THREE.MeshBasicMaterial({color:'#ffe2a0'}));foco.position.set(x,5.65,z);g.add(foco);const luzTunel=new THREE.PointLight('#d8bd8b',.65,15,2);luzTunel.position.set(x,5.05,z);g.add(luzTunel)}
+ const centro=desvioCarretera(g.position.z)-g.position.x;for(const lado of[-1,1]){const pilar=new THREE.Mesh(new THREE.BoxGeometry(.7,6.5,1.1),metal);pilar.position.set(centro+lado*6.15,3.15,1);g.add(pilar)}const letrero=new THREE.Mesh(new THREE.BoxGeometry(5,.65,.35),new THREE.MeshBasicMaterial({color:'#26384a'}));letrero.position.set(centro,6.25,1);g.add(letrero);S.add(g);tuneles.push(g)}
+ const moviles=[];
 for(let i=0;i<30;i++){for(const x of[-2,2])moviles.push(caja(.15,.02,2.5,'#fff1d0',x,.01,-i*6));}
 for(let i=0;i<30;i++){const s=i%2?1:-1,a=new THREE.Group();caja(.4,1.5,.4,'#5a3a2a',0,.7,0,a);
 const copa=new THREE.Mesh(new THREE.ConeGeometry(1.4,3.5,7),mat('#24503f'));copa.position.y=3;a.add(copa);
@@ -246,7 +233,16 @@ function edificio(tipo,lado,z){
  g.userData.lado=lado;g.userData.separacion=24+Math.abs(g.position.x-desvioCarretera(z))-15;
  S.add(g);moviles.push(g);
 }
-const tiposCiudad=['casa','tienda','hotel','civil','casa','tienda','civil','hotel'];
+// Ciclorutas laterales y ciclistas NPC.
+ const ciclorutas=[];
+ for(const lado of[-1,1]){const geo=new THREE.PlaneGeometry(2.5,300,1,120),pos=geo.attributes.position;for(let j=0;j<pos.count;j++){const z=-pos.getY(j);pos.setX(j,pos.getX(j)+lado*8.35+curvaX(z)-curvaX(120))}geo.computeVertexNormals();const pista=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#477b72'}));pista.rotation.x=-Math.PI/2;pista.position.set(0,-.035,-120);S.add(pista);ciclorutas.push(pista)}
+ const ciclistas=[];
+ function crearCiclista(lado,z,indice){const g=new THREE.Group(),ruedaMat=pint('#20242b',.15,.8),cuadro=pint(indice%2?'#e6a64a':'#4bd1c1',.55,.35),ropa=pint(indice%2?'#e8eaf0':'#263d68',.1,.7);
+ for(const zz of[-.72,.72]){const w=new THREE.Mesh(new THREE.TorusGeometry(.34,.045,8,18),ruedaMat);w.position.set(0,.38,zz);g.add(w)}
+ const tubo=(p,q)=>{const v=new THREE.Vector3(...p),w=new THREE.Vector3(...q),d=w.clone().sub(v),m=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,d.length(),7),cuadro);m.position.copy(v).add(w).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m)};
+ const a=[-.28,.65,-.72],b=[.28,.65,.72],c=[0,.95,0];tubo(a,b);tubo(a,c);tubo(c,b);tubo(c,[0,.68,.72]);const torso=new THREE.Mesh(new THREE.BoxGeometry(.34,.58,.28),ropa);torso.position.set(0,1.18,-.02);g.add(torso);const cabeza=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),pint('#c99570',0,.9));cabeza.position.set(0,1.58,.03);g.add(cabeza);const casco=new THREE.Mesh(new THREE.SphereGeometry(.2,12,8,0,Math.PI*2,0,Math.PI/2),pint('#f2c84b',.2,.4));casco.position.set(0,1.68,.03);g.add(casco);g.position.set(lado*8.35+desvioCarretera(z),0,z);g.userData={lado};S.add(g);ciclistas.push(g)}
+ for(let i=0;i<8;i++)crearCiclista(i%2?1:-1,-35-i*31,i);
+ const tiposCiudad=['casa','tienda','hotel','civil','casa','tienda','civil','hotel'];
 for(let i=0;i<20;i++)edificio(tiposCiudad[i%tiposCiudad.length],i%2?1:-1,-18-i*13);
 // modelos
 const pint=(c,m=.45,r=.25)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
@@ -616,11 +612,10 @@ $('vista').onclick=()=>{primera=!primera;moto.visible=!primera;mando.visible=pri
 let sir,au,motor,filtro,vm,vv,maestro,mudo=false,musica=[];
 function audio(){try{if(au){au.resume();return}au=new(window.AudioContext||window.webkitAudioContext)();
 maestro=au.createGain();maestro.gain.value=mudo?0:1;maestro.connect(au.destination);
- // Música ambiental original sintetizada: acordes suaves de fondo, sin archivos externos.
- const busMusica=au.createGain();busMusica.gain.value=.045;busMusica.connect(maestro);
- [110,164.81,220,261.63].forEach((hz,i)=>{const o=au.createOscillator(),g=au.createGain();o.type='sine';o.frequency.value=hz;g.gain.value=i===0?.32:.16;o.connect(g).connect(busMusica);o.start();musica.push(o)});
-
-bocina=au.createGain();bocina.gain.value=0;bocina.connect(maestro);for(const h of[400,505]){const o=au.createOscillator();o.type='square';o.frequency.value=h;o.connect(bocina);o.start()}
+ // Melodía ambiental original en bucle.
+ const busMusica=au.createGain();busMusica.gain.value=.22;busMusica.connect(maestro);const notas=[261.63,329.63,392,329.63,293.66,349.23,440,392,261.63,329.63,392,523.25,440,392,329.63,293.66];let notaMusical=0,proximaNota=au.currentTime+.15;
+ const programarMusica=()=>{while(proximaNota<au.currentTime+1.2){const hz=notas[notaMusical++%notas.length],o=au.createOscillator(),g=au.createGain();o.type='triangle';o.frequency.setValueAtTime(hz,proximaNota);g.gain.setValueAtTime(.0001,proximaNota);g.gain.linearRampToValueAtTime(.12,proximaNota+.08);g.gain.exponentialRampToValueAtTime(.0001,proximaNota+.62);o.connect(g).connect(busMusica);o.start(proximaNota);o.stop(proximaNota+.66);proximaNota+=.48}};programarMusica();setInterval(programarMusica,250);
+ bocina=au.createGain();bocina.gain.value=0;bocina.connect(maestro);for(const h of[400,505]){const o=au.createOscillator();o.type='square';o.frequency.value=h;o.connect(bocina);o.start()}
 filtro=au.createBiquadFilter();filtro.type='lowpass';vm=au.createGain();vm.gain.value=0;filtro.connect(vm).connect(maestro);
 motor=[['sawtooth',1],['square',.5]].map(([t,k])=>{const o=au.createOscillator();o.type=t;o.k=k;o.connect(filtro);o.start();return o});
 const so=au.createOscillator(),sg=au.createGain();sg.gain.value=0;so.connect(sg).connect(maestro);so.start();sir={o:so,g:sg};
@@ -736,8 +731,9 @@ paso=vel*dt;dist+=paso*1.5;for(let i=0;i<tuneles.length;i++){const t=tuneles[i];
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
 moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
+if(Math.abs(moto.position.x-desvioCarretera(0))>5.55){chocar();$('msg').textContent='¡Te saliste de la carretera! Mantén la moto dentro de los carriles.'}
 moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
-for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)}
+for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)};for(const b of ciclistas){b.position.z+=paso*1.05+dt*2.2;if(b.position.z>12)b.position.z=-235-Math.random()*35;b.position.x=b.userData.lado*8.35+desvioCarretera(b.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
 const X=[-4,0,4];
 reloj2+=dt;const fase=reloj2%12;estado=fase<6?0:fase<7.5?1:2;
