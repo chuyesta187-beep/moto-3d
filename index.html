@@ -42,7 +42,7 @@ canvas{display:block}
 #izq,#der{background:linear-gradient(145deg,#65728e,#273149);border-color:#c7d8f4}
 @media (orientation:portrait){#juego{position:fixed;left:0;top:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);transform:translateX(100dvw) rotate(90deg)}}
 #go{box-shadow:0 6px 0 #a94f12;cursor:pointer}#go:active{transform:translateY(4px);box-shadow:0 2px 0 #a94f12}
-#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1b1230b0;text-align:center;padding:24px}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1b1230b0;text-align:center;padding:24px}#garage{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#101626f2;padding:22px;text-align:center;font-family:system-ui,sans-serif}#garage h2{font:2rem 'Racing Sans One',Impact,sans-serif;color:#ffc53d}#garage p{font-size:1rem}#garage button{border:0;border-radius:24px;padding:12px 22px;background:#ffc53d;color:#1b1230;font-weight:800;font-size:1rem}#garage .secondary{background:#34435e;color:white}
 h1{font-weight:400;font-size:3rem;color:#ffc53d}
 #go{font:1.6rem 'Racing Sans One',Impact,sans-serif;padding:14px 36px;border:0;border-radius:40px;background:#ffc53d;color:#1b1230}
 p{font-family:system-ui,sans-serif;max-width:32ch}
@@ -102,7 +102,7 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 <button id="son" style="position:absolute;top:58px;left:16px;padding:8px 14px;border-radius:30px;border:2px solid #fff;background:#1b1230b0;color:#fff;font:.9rem 'Racing Sans One',Impact,sans-serif;z-index:2">Sonido: sí</button>
 <button class="ctl" id="pit" style="right:128px;bottom:126px"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><path d="M17 39h16l31-18v54L33 57H17zM33 57l6 19h14l-8-14M73 35q12 13 0 26M80 26q21 22 0 44"/></svg><b>Pitar</b></button>
 <button class="ctl" id="pic" style="left:20px;bottom:126px"><svg class="control-icon bike" viewBox="0 0 96 96" aria-hidden="true"><circle cx="23" cy="67" r="13"/><circle cx="72" cy="67" r="13"/><path d="m23 67 17-22 15 22H23l17-22 17-1 15 23M40 45l-7-9h15M54 45l9-12 8 1M44 33l-7-8 14-3 8 8-5 8M63 33l9-8 8 2"/></svg><b>Picar</b></button>
-<div id="menu"><h1>Moto 3D</h1><p id="msg">Esquiva los carros. Mantén presionado Acelerar para avanzar. Juega en horizontal. Teclado: flechas y barra espaciadora para el turbo.</p><button id="go">Arrancar</button></div>
+<div id="menu"><h1>Moto 3D</h1><p id="msg">Esquiva los carros. Mantén presionado Acelerar para avanzar. Juega en horizontal. Teclado: flechas y barra espaciadora para el turbo.</p><button id="go">Arrancar</button><button id="abrirGarage" style="font:1.1rem system-ui;padding:11px 25px;border:0;border-radius:30px;background:#263b58;color:white">Garaje de mejoras</button></div><div id="garage"><h2>GARAJE</h2><p>Velocidad máxima: <strong id="velGaraje">50 km/h</strong></p><p>Próxima mejora: <strong id="precioMejora">50.000</strong> monedas</p><button id="mejorarVelocidad">Comprar mejora</button><p id="nivelGaraje">Nivel 0</p><button class="secondary" id="cerrarGarage">Volver</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -368,9 +368,11 @@ sol.castShadow=true;sol.intensity=1.3;sol.shadow.mapSize.set(2048,2048);
 Object.assign(sol.shadow.camera,{left:-15,right:15,top:30,bottom:-30});sol.position.set(-8,18,6);sol.target.position.set(0,0,-18);S.add(sol.target);
 S.children[0].intensity=.85;carretera.receiveShadow=true;
 for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(new THREE.Vector3(desvioCarretera(z)+lado*6.05,.12,z));const borde=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos),120,.055,6,false),mat('#cfd2da'));S.add(borde);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',lado*6.4,.35,-i*6))}
-let vivo=false,dist=0,vel=0,dir=0,record=0,monedas=0;
-try{record=+localStorage.getItem('moto-record')||0;monedas=+localStorage.getItem('moto-monedas')||0}catch(e){}
+let vivo=false,dist=0,vel=0,dir=0,record=0,monedas=0,velocidadMaxima=50,nivelVelocidad=0;
+try{record=+localStorage.getItem('moto-record')||0;monedas=+localStorage.getItem('moto-monedas')||0;nivelVelocidad=+localStorage.getItem('moto-nivel-velocidad')||0;velocidadMaxima=50+nivelVelocidad*10}catch(e){}
 $('monedas').textContent='🪙 '+monedas;
+const precioMejora=()=>50000*(nivelVelocidad+1);function actualizarGaraje(){$('velGaraje').textContent=velocidadMaxima+' km/h';$('precioMejora').textContent=precioMejora().toLocaleString('es-CO');$('nivelGaraje').textContent='Nivel '+nivelVelocidad;$('mejorarVelocidad').disabled=monedas<precioMejora();$('mejorarVelocidad').style.opacity=monedas<precioMejora()?.5:1;}actualizarGaraje();
+$('abrirGarage').onclick=()=>{actualizarGaraje();$('garage').style.display='flex'};$('cerrarGarage').onclick=()=>{$('garage').style.display='none'};$('mejorarVelocidad').onclick=()=>{const costo=precioMejora();if(monedas<costo)return;monedas-=costo;nivelVelocidad++;velocidadMaxima=50+nivelVelocidad*10;try{localStorage.setItem('moto-monedas',monedas);localStorage.setItem('moto-nivel-velocidad',nivelVelocidad)}catch(e){}$('monedas').textContent='🪙 '+monedas;actualizarGaraje();};
 const filas=[];let libre=1,ace=0,fre=0,tur=0,carga=3;
 function poner(f){libre=Math.max(0,Math.min(2,libre+(Math.random()*3|0)-1));
 [0,1,2].filter(l=>l!==libre).forEach((l,j)=>f.c[j].position.x=[-4,0,4][l]+desvioCarretera(f.z))}
@@ -649,7 +651,7 @@ const reloj=new THREE.Clock();
 (function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(reloj.getDelta(),.05);
 let paso=0;
 if(vivo){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
-const meta=fre?0:turbo?76:ace?60:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
+const meta=fre?0:turbo?velocidadMaxima*1.25/5:ace?velocidadMaxima/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
 paso=vel*dt;dist+=paso*1.5;
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
