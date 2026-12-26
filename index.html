@@ -710,7 +710,7 @@ const reloj=new THREE.Clock();
 (function ciclo(){requestAnimationFrame(ciclo);const dt=Math.min(reloj.getDelta(),.05);
 let paso=0;
 if(vivo){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
-const meta=fre?0:turbo?velocidadMaxima*1.25/5:ace?velocidadMaxima/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
+const velocidadModo=modoMundo?800:velocidadMaxima;const meta=fre?0:turbo?velocidadModo*1.25/5:ace?velocidadModo/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
 paso=vel*dt;dist+=paso*1.5;for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=2001;t.position.x=desvioCarretera(t.position.z-70)+(i%2===0?-19:19)}}
 
 for(const r of ruedas)r.rotation.x-=paso*2.5;
