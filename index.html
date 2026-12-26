@@ -115,8 +115,24 @@ S.add(new THREE.HemisphereLight('#ffe0c0','#2b1d4e',1));
 const sol=new THREE.DirectionalLight('#ffc53d',.7);sol.position.set(-5,10,5);S.add(sol);
 const mat=c=>new THREE.MeshLambertMaterial({color:c});
 function caja(w,h,d,c,x,y,z,p=S){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);p.add(m);return m}
-const carretera=caja(12,.1,300,'#38334a',0,-.05,-120);
-caja(200,.1,300,'#3f6b4f',0,-.2,-120);
+// Carretera ondulada con curvas suaves y lomas visibles
+const carretera=new THREE.Mesh(new THREE.BufferGeometry(),mat('#38334a'));
+const roadVerts=[],roadIdx=[],roadUv=[];
+const roadCurve=z=>Math.sin((z+18)/48)*1.15+Math.sin((z+95)/83)*.75;
+const roadHill=z=>Math.max(0,Math.sin((z+34)/42))*.95+Math.max(0,Math.sin((z+142)/58))*.65;
+for(let i=0;i<=150;i++){
+ const z=-i*2,y=roadHill(z),cx=roadCurve(z);
+ roadVerts.push(cx-6,y-.05,z,cx+6,y-.05,z);
+ roadUv.push(0,i/150,1,i/150);
+ if(i<150){const a=i*2;roadIdx.push(a,a+1,a+2,a+1,a+3,a+2)}
+}
+const roadGeo=new THREE.BufferGeometry();
+roadGeo.setAttribute('position',new THREE.Float32BufferAttribute(roadVerts,3));
+roadGeo.setAttribute('uv',new THREE.Float32BufferAttribute(roadUv,2));
+roadGeo.setIndex(roadIdx);roadGeo.computeVertexNormals();
+carretera.geometry.dispose();carretera.geometry=roadGeo;carretera.position.set(0,0,0);S.add(carretera);
+const suelo=caja(200,.1,300,'#3f6b4f',0,-.2,-120);
+
 const disco=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMaterial({color:'#ffd873',fog:false}));disco.position.set(0,12,-200);S.add(disco);
 const moviles=[];
 for(let i=0;i<30;i++){for(const x of[-2,2])moviles.push(caja(.15,.02,2.5,'#fff1d0',x,.01,-i*6));}
