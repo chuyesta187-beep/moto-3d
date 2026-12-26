@@ -136,6 +136,40 @@ for(let i=0;i<30;i++){for(const x of[-2,2])moviles.push(caja(.15,.02,2.5,'#fff1d
 for(let i=0;i<30;i++){const s=i%2?1:-1,a=new THREE.Group();caja(.4,1.5,.4,'#5a3a2a',0,.7,0,a);
 const copa=new THREE.Mesh(new THREE.ConeGeometry(1.4,3.5,7),mat('#24503f'));copa.position.y=3;a.add(copa);
 a.position.set(s*(8+Math.random()*8),0,-i*6);S.add(a);moviles.push(a)}
+// Decoración de la ciudad: casas, tiendas, hoteles y edificios civiles
+const coloresEdificio=['#d6b58d','#c8cbd2','#b9a2ce','#d9c6a1','#a9bbc0'];
+function edificio(tipo,lado,z){
+ const g=new THREE.Group(),ancho=tipo==='hotel'?6:tipo==='casa'?5:6.5,alto=tipo==='hotel'?10:tipo==='civil'?7:tipo==='tienda'?4.5:4;
+ const color=coloresEdificio[Math.floor(Math.random()*coloresEdificio.length)];
+ caja(ancho,alto,5,color,0,alto/2,0,g);
+ if(tipo==='casa'){
+  const techo=new THREE.Mesh(new THREE.ConeGeometry(4.5,2.5,4),mat('#713f35'));techo.position.set(0,alto+1,0);techo.rotation.y=Math.PI/4;g.add(techo);
+ }else{
+  caja(ancho+.35,.35,5.35,tipo==='hotel'?'#454b62':tipo==='tienda'?'#d7a34b':'#777987',0,alto+.15,0,g);
+ }
+ const pisos=tipo==='hotel'?3:tipo==='civil'?2:1;
+ for(let p=0;p<pisos;p++)for(let x of[-1.8,1.8]){
+  const w=caja(.95,1.05,.08,'#83b9cf',x,.9+p*2.5,2.55,g);
+  caja(1.08,.08,.12,'#eee0bd',x,.9+p*2.5+ .57,2.58,g);
+ }
+ if(tipo==='tienda'){
+  caja(ancho+.4,.22,1.1,'#e3a34e',0,2.9,3,g);
+  caja(1.1,2,.12,'#614b39',0,1,2.58,g);
+  caja(2.8,.45,.18,'#f4e8d2',0,alto-.3,2.58,g);
+ }else if(tipo==='casa'){
+  caja(1.1,2,.12,'#684936',0,1,2.58,g);
+ }else if(tipo==='hotel'){
+  caja(2.4,.55,.18,'#f4e8d2',0,alto-.8,2.58,g);
+  caja(.22,alto+.35,5.45,'#d4b46d',-ancho/2,alto/2,0,g);
+ }else{
+  caja(1.5,2.3,.12,'#6c7783',0,1.15,2.58,g);
+ }
+ g.position.set(lado*(15+Math.random()*3)+desvioCarretera(z),0,z);
+ g.userData.lado=lado;g.userData.separacion=Math.abs(g.position.x-desvioCarretera(z));
+ S.add(g);moviles.push(g);
+}
+const tiposCiudad=['casa','tienda','hotel','civil','casa','tienda','civil','hotel'];
+for(let i=0;i<20;i++)edificio(tiposCiudad[i%tiposCiudad.length],i%2?1:-1,-18-i*13);
 // modelos
 const pint=(c,m=.45,r=.25)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const negro=pint('#121118',.1,.8),cromo=pint('#d8dbe4',.8,.25),vidrio=pint('#1a2440',.7,.08),traje=pint('#211c36',.2,.6),metalOscuro=pint('#30343d',.75,.38);
@@ -526,7 +560,7 @@ for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25));
 moto.position.x=Math.max(-5,Math.min(5,moto.position.x+giro*13*dt*Math.min(1,.45+vel/20)));
 moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
-for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<150)o.position.x=(i%2===0?-6.4:6.4)+desvioCarretera(o.position.z)}
+for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<150)o.position.x=(i%2===0?-6.4:6.4)+desvioCarretera(o.position.z);else if(i>=150)o.position.x=o.userData.lado*(o.userData.separacion||17)+desvioCarretera(o.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
 const X=[-4,0,4];
 reloj2+=dt;const fase=reloj2%12;estado=fase<6?0:fase<7.5?1:2;
@@ -541,7 +575,7 @@ if(poli.visible){poli.position.z+=((huida<0?-60:.5)-poli.position.z)*Math.min(1,
 if(huida>=0){persec+=dt;if(persec>2&&caida<=0)arrestar()}
 else if(poli.position.z<-40)poli.visible=false}
 // patrulla por el carril: hay que hacerle espacio
-if(vivo&&!pat.visible&&!poli.visible&&(turno-=dt)<0){turno=14+Math.random()*8;pat.visible=true;pat.position.set(Math.max(-4,Math.min(4,Math.round(moto.position.x/4)*4)),0,42);decir('¡Policía atrás! Hazte a un lado')}
+// La policía solo aparece si cruzas el semáforo cuando está en rojo.
 if(pat.visible){pat.position.z-=9*dt;if(pat.position.z<-90)pat.visible=false}
 // la policía no atraviesa carros
 for(const pol of[poli,pat])if(pol.visible)for(const c of carros){const u=c.userData,q=pol.position,dz=c.position.z-q.z,gap=u.L+2.2;
