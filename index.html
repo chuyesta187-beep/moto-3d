@@ -651,7 +651,7 @@ moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*13*dt*Math.min(1,.
 moto.rotation.z+=(-giro*.4-moto.rotation.z)*Math.min(1,dt*10);
 for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)}
 for(const l of viento){l.position.z+=paso*3.5;if(l.position.z>8)l.position.z-=68}
- for(const g of gasolineras){g.position.z+=paso*2.2;while(g.position.z>12)g.position.z-=360;g.position.x=g.userData.lado*10.5+desvioCarretera(g.position.z)}
+ for(const g of gasolineras){g.position.z+=paso*2.2;while(g.position.z>12)g.position.z-=360;g.position.x=g.userData.lado*16.5+desvioCarretera(g.position.z)}
  const candidata=gasolineras.find(g=>Math.abs(g.position.z+3.2)<1.05&&Math.abs(moto.position.x-(g.position.x-g.userData.lado*4.12))<1.05);
  estacionCerca=candidata||null;
  const puedeRepostar=!!estacionCerca&&vel<.8&&fre>0&&gasolina<100;
