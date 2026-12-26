@@ -738,9 +738,9 @@ function ruido(seg){const b=au.createBuffer(1,au.sampleRate*seg,au.sampleRate),d
 const s=au.createBufferSource(),f=au.createBiquadFilter(),g=au.createGain();s.buffer=b;f.type='lowpass';s.connect(f).connect(g).connect(maestro);return{s,f,g}}
 function golpe(fuerza,seg){if(!au)return;const n=ruido(seg),t=au.currentTime;n.f.frequency.value=1200;n.g.gain.setValueAtTime(fuerza,t);n.g.gain.exponentialRampToValueAtTime(.001,t+seg);n.s.start()}
 let ultimoGolpe=0;
-function sonar(){if(!au)return;const t=au.currentTime;bocina.gain.setTargetAtTime(vivo&&pita?.12:0,t,.01);const f=45+vel*3.2+(ace||tur?15:0);
+function sonar(){if(!au)return;const t=au.currentTime;bocina.gain.setTargetAtTime(vivo&&!pausado&&pita?.12:0,t,.01);const f=45+vel*3.2+(ace||tur?15:0);
 for(const o of motor)o.frequency.setTargetAtTime(f*o.k,t,.06);filtro.frequency.setTargetAtTime(300+vel*25+(ace?500:0),t,.08);
-vm.gain.setTargetAtTime(vivo?(ace||tur?.14:.07):0,t,.08);vv.gain.setTargetAtTime(vivo?vel/52*.22:0,t,.15)}
+vm.gain.setTargetAtTime(vivo&&!pausado?(ace||tur?.14:.07):0,t,.08);vv.gain.setTargetAtTime(vivo?vel/52*.22:0,t,.15)}
 $('son').onclick=()=>{mudo=!mudo;$('son').textContent=mudo?'Sonido: no':'Sonido: sí';if(maestro)maestro.gain.value=mudo?0:1};
 document.addEventListener('visibilitychange',()=>{au&&(document.hidden?au.suspend():au.resume())});
 // controles: varios dedos, deslizar entre botones y giro suave
@@ -856,7 +856,7 @@ const reloj=new THREE.Clock();
 (function ciclo(){requestAnimationFrame(ciclo);const dt=pausado?0:Math.min(reloj.getDelta(),.05);
 for(const av of aviones){av.position.x+=av.userData.velocidad*dt;if(av.position.x>78)av.position.x=-78;if(av.position.x< -78)av.position.x=78;av.position.y=av.userData.origenY+Math.sin(performance.now()*.00035+av.userData.fase)*.45;av.rotation.z=Math.sin(performance.now()*.0002+av.userData.fase)*.018}
 let paso=0;
-if(vivo){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
+if(vivo&&!pausado){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const velocidadModo=modoLibreActivo?800:velocidadMaxima;const meta=fre?0:turbo?velocidadModo*1.25/5:(ace||cruceroActivo)?velocidadModo/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
 paso=vel*dt;dist+=paso*1.5;for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
 
@@ -927,7 +927,7 @@ moto.rotation.x=alza;moto.position.y=.8*Math.sin(alza);
 mando.position.set(moto.position.x,0,0);mando.rotation.z=moto.rotation.z*.4;
 if(primera){const x=moto.position.x;C.position.set(x+temblor,1.85+temblor,.35);C.lookAt(x+Math.sin(giroCamara)*14,1.45+alza*5,-9*Math.cos(giroCamara))}
 const par=Math.floor(performance.now()/250)%2;sirena.forEach((m,i)=>m.material.color.set(par===i?'#ff2a2a':'#2a6bff'));
-if(sir){sir.g.gain.value=vivo&&(poli.visible||pat.visible)?.07:0;sir.o.frequency.setTargetAtTime(par?960:700,au.currentTime,.05)}
+if(sir){sir.g.gain.value=vivo&&!pausado&&(poli.visible||pat.visible)?.07:0;sir.o.frequency.setTargetAtTime(par?960:700,au.currentTime,.05)}
 if(arr){$('tur').style.opacity=.4;escena(dt)}
 clima(dt);sonar();R.render(S,C)})();
 </script>
