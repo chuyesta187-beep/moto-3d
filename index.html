@@ -341,7 +341,8 @@ carros.forEach((g,i)=>{
     bloque(1.5,.06,.04,metalOscuro,0,.55,L+.02,g);
   }
 });
-\n// direccionales
+
+// direccionales
 for(const c of carros)for(const[n,x]of[['izq',-.85],['der',.85]]){const g=new THREE.Group();
 for(const z of[-c.userData.L-.16,c.userData.L+.16])bloque(.3,.22,.1,luz('#ffb000'),x*(c.userData.L>2?1.2:1),.95,z,g);g.visible=false;c.add(g);c.userData[n]=g}
 // líneas de viento
