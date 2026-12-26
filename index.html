@@ -88,6 +88,11 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
   filter:brightness(1.12);
 }
 
+
+/* Asegura que las capas interactivas queden por encima del render 3D */
+#menu{z-index:20;pointer-events:auto}
+#garage{z-index:21;pointer-events:auto}
+#menu button,#garage button,#juego>button.ctl{position:relative;z-index:22;pointer-events:auto;touch-action:manipulation}
 </style>
 </head>
 <body>
