@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Moto 3D: Carretera al atardecer",
+  "short_name": "Moto 3D",
+  "description": "Esquiva los carros en una carretera al atardecer.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2b1d4e",
+  "theme_color": "#2b1d4e",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
