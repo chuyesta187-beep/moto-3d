@@ -119,9 +119,23 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 @media(max-width:600px){#introCine .cine-ui{bottom:22%;gap:6px}#entrarCine{bottom:9%;min-width:165px;padding:13px 30px}}
 @media(prefers-reduced-motion:reduce){#introCine,#introCine .cine-ui,#entrarCine{animation:none}}
 
-#introCine:before,#introCine:after{height:8%;background:#020309}
-#introCine .cine-pista,#introCine .cine-carro,#introCine .cine-moto,#introCine .cine-linea,#introCine h2,#introCine p{display:none!important}
-#entrarCine{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);margin:0;background:linear-gradient(110deg,#e32636,#ff6a3d);border:1px solid #ffd1c8;color:#fff;box-shadow:0 5px 24px #0009}
+#introCine:before,#introCine:after{height:7%;background:linear-gradient(90deg,#05050b,#15182b 50%,#05050b);box-shadow:0 0 26px #05050b}
+#introCine{isolation:isolate;background-image:linear-gradient(180deg,#05051018 20%,#080b18a6 68%,#050510f2 100%),radial-gradient(ellipse at 50% 58%,#ff8a3d28,transparent 48%),url('./intro-moto.webp');background-position:center;background-size:cover;animation:entradaFondo 13s cubic-bezier(.4,0,.2,1) infinite alternate}
+#introCine:after{pointer-events:none}
+#introCine .cine-pista{z-index:1;bottom:6%;height:31%;background:linear-gradient(180deg,#566078 0%,#202638 18%,#080a12 100%);border-top:2px solid #b5c5dc;box-shadow:0 -16px 45px #ff8b4630}
+#introCine .cine-pista:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(102deg,transparent 0 12%,#dbe8ff18 12.2% 12.5%,transparent 12.8% 25%);animation:brillosPista .7s linear infinite}
+#introCine .cine-moto{z-index:3;bottom:20%;width:min(42vw,270px);height:auto;aspect-ratio:200/110;filter:drop-shadow(0 0 10px #ffad4d) drop-shadow(0 12px 18px #000d);animation:motoCine 1.15s ease-in-out infinite alternate}
+#introCine .cine-moto svg{overflow:visible}
+#introCine .cine-carro{z-index:2;bottom:12%;filter:drop-shadow(0 8px 12px #000b);animation-duration:3s}
+#introCine .carro-b{bottom:17%;animation-duration:4.2s}
+#introCine .cine-ui{bottom:23%;text-shadow:0 3px 16px #000}
+#introCine .cine-kicker{padding:7px 13px;border:1px solid #ffffff55;border-radius:30px;background:#080b18a8;backdrop-filter:blur(5px)}
+#introCine .cine-titulo{font-size:clamp(1.25rem,5vw,2.7rem);letter-spacing:.12em;text-shadow:0 3px 0 #30152d,0 0 28px #ff873f}
+#introCine .cine-pista-texto{letter-spacing:.24em}
+#entrarCine{position:absolute;z-index:5;bottom:10%;left:50%;transform:translateX(-50%);margin:0;background:linear-gradient(110deg,#b90f2b,#f04437 55%,#ff8b45);border:1px solid #ffd1c8;color:#fff;box-shadow:0 5px 24px #0009,0 0 28px #ff553f66}
+@keyframes brillosPista{from{background-position:0 0}to{background-position:180px 0}}
+@media(max-width:600px){#introCine .cine-moto{width:min(62vw,230px);bottom:21%}#introCine .cine-ui{bottom:26%;gap:7px}#introCine .cine-carro{transform:scale(.78)}#entrarCine{bottom:9%;min-width:165px;padding:13px 30px}}
+@media(prefers-reduced-motion:reduce){#introCine,#introCine .cine-ui,#introCine .cine-moto,#introCine .cine-carro,#introCine .cine-pista:before,#introCine .cine-pista:after,#entrarCine{animation:none!important}}
 #introCine .cine-pista{position:absolute;left:-20%;right:-20%;bottom:9%;height:24%;background:linear-gradient(180deg,#202638,#080a12);transform:perspective(150px) rotateX(48deg);border-top:2px solid #69748b;overflow:hidden}
 #introCine .cine-pista:before{content:'';position:absolute;left:50%;top:-30%;height:150%;width:5px;background:repeating-linear-gradient(180deg,#f5d78b 0 24px,transparent 24px 48px);animation:marcasCine .45s linear infinite}
 #introCine .cine-moto{position:absolute;z-index:3;bottom:23%;left:50%;width:190px;height:105px;transform:translateX(-50%);filter:drop-shadow(0 0 16px #ffad4d);animation:motoCine 1.8s ease-in-out infinite alternate}
