@@ -894,7 +894,7 @@ $('msg').textContent=`¡Fin del recorrido! ${(d/1000).toFixed(2)} km recorridos.
 let primera=false;
 const cuerpo=moto.children.filter(o=>o.position.y>=1.28);
 $('vista').onclick=()=>{primera=!primera;moto.visible=!primera;mando.visible=primera;$('vista').textContent=primera?'Vista: 1.ª persona':'Vista: 3.ª persona'};
-let sir,au,motor,filtro,vm,vv,maestro,bocina,mudo=false,musica=[];
+let sir,au,motor,filtro,vm,vv,maestro,mudo=false,musica=[];
 function audio(){try{if(au){au.resume();return}au=new(window.AudioContext||window.webkitAudioContext)();
 maestro=au.createGain();maestro.gain.value=mudo?0:1;maestro.connect(au.destination);
  // Melodía ambiental original en bucle.
