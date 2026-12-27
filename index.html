@@ -184,6 +184,7 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 <button class="ctl" id="fre"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><circle cx="45" cy="48" r="30"/><circle cx="45" cy="48" r="19"/><circle cx="45" cy="48" r="5"/><path d="M65 22 76 18l8 10-7 9-10-2M69 35l-8 8M25 28l7 7m-9 23 10-2m23 16-3-10"/></svg><b>Freno</b></button>
 <button class="ctl" id="tur"><svg class="control-icon turbine" viewBox="0 0 96 96" aria-hidden="true"><circle cx="45" cy="48" r="31"/><circle cx="45" cy="48" r="22"/><circle cx="45" cy="48" r="7"/><path d="M45 26q14 1 13 13L48 46 45 26ZM67 48q-1 14-13 13l-7-10 20-3ZM45 70q-14-1-13-13l10-7 3 20ZM23 48q1-14 13-13l7 10-20 3ZM73 24l10-8m-7 23 13-1"/></svg><b>Turbo</b></button>
 <button id="vista" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:30px;border:2px solid #fff;background:#1b1230b0;color:#fff;font:1rem 'Racing Sans One',Impact,sans-serif;z-index:2">Vista: 3.ª persona</button>
+<button id="persecucionLibre" type="button" style="display:none;position:absolute;top:58px;left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:24px;border:2px solid #ff5252;background:#751c27e8;color:#fff;font:1rem 'Racing Sans One',Impact,sans-serif;z-index:3">🚨 Iniciar persecución</button>
 <button id="pausar" type="button">Ⅱ Pausa</button>
 <button class="ctl" id="cru" type="button" aria-label="Control crucero"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="30"/><path d="M48 18v12m30 18H66M48 48l17-15M30 66l-8 8m26-56v9"/></svg><b>Crucero</b></button>
 <button class="ctl" id="drift" type="button" aria-label="Derrape"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><path d="M17 64h42q17 0 17-15T59 34H40M29 23l-12 11 12 11M68 67l12 9m-3-20 9-9M24 76l-8 8m5-25-9-7"/></svg><b>Derrape</b></button>
@@ -848,7 +849,7 @@ for(const z of[-c.userData.L-.16,c.userData.L+.16])bloque(.3,.22,.1,luz('#ffb000
 const viento=[];for(let i=0;i<40;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,4),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.35}));
 l.position.set((i%2?1:-1)*(3+Math.random()*6),.5+Math.random()*5,-Math.random()*60);S.add(l);viento.push(l)}
 reiniciar();
-function iniciarPartida(abierto){accidenteActivo=false;emergencias.visible=false;relojAccidente=24+Math.random()*25;modoLibreActivo=!!abierto;pausado=false;cruceroActivo=false;$('cru').classList.remove('activo');$('pausaPanel').style.display='none';$('pausar').style.display='block';audio();caida=-9;turno=10;pat.visible=false;destino=0;pique=3;sem.position.z=-220;reloj2=0;poli.visible=false;multas=0;aviso.textContent='';reiniciar();carros.forEach(c=>c.visible=!modoLibreActivo);peatones.forEach(g=>g.visible=!modoLibreActivo);focos.forEach(f=>f.visible=!modoLibreActivo);sem.visible=!modoLibreActivo;vivo=true;$('msg').textContent=modoLibreActivo?'Mundo abierto: conduce libremente.':'Esquiva el tráfico y evita a la policía.';$('menu').style.display='none'}$('go').onclick=()=>iniciarPartida(false);$('mundoAbierto').onclick=()=>iniciarPartida(true);
+function iniciarPartida(abierto){accidenteActivo=false;emergencias.visible=false;relojAccidente=24+Math.random()*25;modoLibreActivo=!!abierto;persecucionLibre=false;$('persecucionLibre').style.display=modoLibreActivo?'block':'none';$('persecucionLibre').textContent='🚨 Iniciar persecución';pausado=false;cruceroActivo=false;$('cru').classList.remove('activo');$('pausaPanel').style.display='none';$('pausar').style.display='block';audio();caida=-9;turno=10;pat.visible=false;destino=0;pique=3;sem.position.z=-220;reloj2=0;poli.visible=false;multas=0;aviso.textContent='';reiniciar();carros.forEach(c=>c.visible=!modoLibreActivo);peatones.forEach(g=>g.visible=!modoLibreActivo);focos.forEach(f=>f.visible=!modoLibreActivo);sem.visible=!modoLibreActivo;vivo=true;$('msg').textContent=modoLibreActivo?'Mundo abierto: conduce libremente.':'Esquiva el tráfico y evita a la policía.';$('menu').style.display='none'}$('go').onclick=()=>iniciarPartida(false);$('mundoAbierto').onclick=()=>iniciarPartida(true);
 // Pausa, ajustes gráficos y configuración de controles.
 const panelPausa=$('pausaPanel'),calidadBtns=[...panelPausa.querySelectorAll('[data-calidad]')],controlesBtns=[...panelPausa.querySelectorAll('[data-control]')];
 let calidadActual='media',visibilidadControles={tur:true,pit:true,pic:true,cru:true,drift:true};
@@ -920,12 +921,25 @@ const sem=new THREE.Group();S.add(sem);let reloj2=0,estado=0,huida=0,multas=0,tA
 for(const x of[-6.8,6.8])caja(.25,5,.25,'#4a4a55',x,2.5,0,sem);caja(13.8,.25,.25,'#4a4a55',0,5,0,sem);caja(12,.02,.6,'#ffffff',0,.02,0,sem);
 caja(1.9,.75,.3,'#15151b',0,4.5,0,sem);
 const focos=[-.6,0,.6].map(x=>pieza(new THREE.SphereGeometry(.23,16,12),luz('#2a2a30'),x,4.5,.2,sem));
-// policía
-const poli=new THREE.Group();S.add(poli);poli.visible=false;const blanco=pint('#f4f4f8'),azul=pint('#1240a8');
-perfil([[-1.9,.4],[-1.95,.9],[-.8,1.05],[1.9,1.05],[1.85,.4],[-1.9,.4]],1.85,blanco,poli,.18);
-perfil([[-.9,1],[-.3,1.6],[.9,1.6],[1.4,1]],1.55,vidrio,poli,.08);bloque(1.5,.08,.9,blanco,0,1.68,.3,poli);
-bloque(1.9,.25,2,azul,0,.72,.1,poli);for(const x of[-.9,.9])for(const z of[-1.2,1.2])rueda(.4,.28,x,.4,z,poli);
-const sirena=[-.4,.4].map(x=>bloque(.6,.18,.3,luz('#ff2a2a'),x,1.82,.3,poli));
+// Patrullero deportivo inspirado en un BMW M3: carrocería baja, parrilla doble y luces policiales.
+const poli=new THREE.Group();S.add(poli);poli.visible=false;
+const blanco=pint('#f4f4f8'),azul=pint('#123b91'),negroPol=pint('#111722'),cromoPol=pint('#aeb8c8');
+perfil([[-1.9,.4],[-1.98,.82],[-1.55,1.02],[-.85,1.12],[.9,1.12],[1.65,.96],[1.95,.72],[1.85,.4],[-1.9,.4]],1.95,blanco,poli,.18);
+perfil([[-1.05,1.02],[-.72,1.55],[-.35,1.68],[.72,1.62],[1.22,1.05]],1.48,vidrio,poli,.08);
+bloque(1.5,.08,.92,blanco,0,1.68,.28,poli);
+bloque(1.94,.25,2.05,azul,0,.73,.05,poli);
+// Techo y franjas laterales de patrulla.
+bloque(1.12,.12,1.2,blanco,0,1.62,-.05,poli);
+for(const x of[-.99,.99]){bloque(.045,.22,2.65,azul,x,.91,0,poli);bloque(.055,.07,2.2,cromoPol,x,.78,0,poli)}
+// Parrilla doble tipo BMW y tomas delanteras.
+for(const x of[-.25,.25])bloque(.25,.34,.055,negroPol,x,.78,-1.01,poli);
+bloque(.72,.09,.055,negroPol,0,.53,-1.02,poli);
+for(const x of[-.73,.73]){bloque(.42,.13,.07,luz('#eaf6ff'),x,.91,-.99,poli);bloque(.3,.1,.06,luz('#ff3038'),x,.55,1.01,poli)}
+// Cristales laterales, espejos, ruedas deportivas y alerón trasero.
+for(const x of[-.97,.97]){bloque(.045,.43,.78,vidrio,x,1.31,.36,poli);bloque(.16,.12,.25,negroPol,x*1.08,1.28,-.52,poli)}
+for(const x of[-.9,.9])for(const z of[-1.2,1.2]){rueda(.4,.28,x,.4,z,poli);pieza(new THREE.CylinderGeometry(.16,.16,.025,12),cromoPol,x*1.01,.4,z,poli).rotation.z=Math.PI/2}
+bloque(1.72,.12,.2,negroPol,0,1.24,1.55,poli);
+const sirena=[-.48,.48].map((x,i)=>bloque(.58,.2,.32,luz(i?'#287bff':'#ff2638'),x,1.82,.22,poli));
 const pat=poli.clone(true);S.add(pat);
 const aviso=document.createElement('div');aviso.style.cssText='position:absolute;top:58px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1.2rem;color:#ffd21f;text-shadow:0 2px 4px #000;pointer-events:none';cont.insertBefore(aviso,$('menu'));
 function decir(t){aviso.textContent=t;clearTimeout(tAviso);tAviso=setTimeout(()=>aviso.textContent='',3000)}
@@ -942,7 +956,7 @@ for(let x=-5.5;x<6;x+=1)caja(.5,.02,1.8,'#ffffff',x,.02,-1.6,sem);
 const peatones=['#ff5a8a','#3fa9f5','#ff9a1f'].map(c=>persona(c,-6.5,-1.6,sem));
 let caida=-9,turno=10,destino=0,ult=0,rep=0,pique=3;
 // cárcel: un minuto real
-let persec=0;const celda=document.createElement('div');
+let persec=0,persecucionLibre=false;const botonPersecucion=$('persecucionLibre');botonPersecucion.onclick=()=>{if(!modoLibreActivo||!vivo||pausado)return;if(poli.visible){decir('La persecución ya está activa');return}persecucionLibre=true;huida=0;persec=0;poli.visible=true;poli.position.set(moto.position.x>=0?4:-4,0,18);botonPersecucion.textContent='🚨 Policía en persecución';decir('¡Persecución iniciada! Intenta escapar de la patrulla.')};const celda=document.createElement('div');
 celda.style.cssText='position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:repeating-linear-gradient(90deg,transparent 0 46px,#9a9dac 46px 56px,transparent 56px 60px),#22202b;text-shadow:0 3px 6px #000,0 0 14px #000';
 cont.appendChild(celda);
 function encarcelar(){poli.visible=pat.visible=false;huida=-1;vivo=false;dedos.clear();aplicar();golpe(.6,.5);
@@ -1134,9 +1148,10 @@ focos.forEach((f,i)=>f.material.color.set(2-i===estado?['#22e06b','#ffd21f','#ff
 peatones.forEach((g,i)=>{const k=estado===2?Math.max(0,Math.min(1,(fase-7.6-i*.45)/3.4)):0,d=i%2?-1:1;
 g.position.x=d*(-6.4+12.8*k)+(k?0:i*.3);g.position.y=k>0&&k<1?Math.abs(Math.sin(k*40))*.1:0;
 if(!modoLibreActivo&&vivo&&vel>2&&Math.abs(sem.position.z-1.6)<1&&Math.abs(g.position.x-moto.position.x)<.8){chocar();$('msg').textContent='Atropellaste a un peatón. En el semáforo en rojo, frena y déjalos pasar.'}});
-if(!modoLibreActivo&&poli.visible){poli.position.z+=((huida<0?-60:.5)-poli.position.z)*Math.min(1,dt*(huida<0?.8:1.5));
-if(huida>=0){persec+=dt;if(vel>=52&&persec>2.5){huida=-1;decir('¡Escapaste de la policía! ¡Buena aceleración!')}else if(persec>5&&caida<=0)arrestar()}
-else if(poli.position.z<-40)poli.visible=false}
+if((!modoLibreActivo||persecucionLibre)&&poli.visible){poli.position.z+=((huida<0?-60:.5)-poli.position.z)*Math.min(1,dt*(huida<0?.8:1.5));
+if(huida>=0){persec+=dt;if(vel>=52&&persec>2.5){huida=-1;decir('¡Escapaste de la policía! ¡Buena aceleración!');if(modoLibreActivo){persecucionLibre=false;botonPersecucion.textContent='🚨 Iniciar persecución';}}
+else if(persec>5&&caida<=0)arrestar()}
+else if(poli.position.z<-40){poli.visible=false;if(modoLibreActivo){persecucionLibre=false;botonPersecucion.textContent='🚨 Iniciar persecución'}}}
 // patrulla por el carril: hay que hacerle espacio
 // La policía solo aparece si cruzas el semáforo cuando está en rojo.
 if(!modoLibreActivo&&pat.visible){pat.position.z-=9*dt;if(pat.position.z<-90)pat.visible=false}
