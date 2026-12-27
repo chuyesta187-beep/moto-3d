@@ -258,31 +258,6 @@ const desvioCarretera=z=>curvaX(z+120)-curvaX(120);
 const carreteraPos=carretera.geometry.attributes.position;
 for(let i=0;i<carreteraPos.count;i++){const z=-carreteraPos.getY(i);carreteraPos.setX(i,carreteraPos.getX(i)+curvaX(z)-curvaX(120))}
 carreteraPos.needsUpdate=true;carretera.geometry.computeVertexNormals();carretera.rotation.x=-Math.PI/2;carretera.position.set(0,-.05,-120);S.add(carretera);
- // Tramos temporales de tierra, barro y agua sobre la carretera.
- const tramosTerrenoMoto=[];
- const tiposTerrenoMoto=[
-  {nombre:'tierra',color:'#806044'},
-  {nombre:'barro',color:'#49372d'},
-  {nombre:'agua',color:'#315d78'}
- ];
- function crearTramoTerrenoMoto(z,tipo){
-  const geo=new THREE.PlaneGeometry(11.85,42,1,24);
-  geo.rotateX(-Math.PI/2);
-  const pos=geo.attributes.position;
-  for(let i=0;i<pos.count;i++){
-   const zz=-pos.getZ(i);
-   pos.setX(i,pos.getX(i)+desvioCarretera(z+zz)-desvioCarretera(z));
-  }
-  geo.computeVertexNormals();
-  const material=new THREE.MeshLambertMaterial({color:tiposTerrenoMoto[tipo].color});
-  const m=new THREE.Mesh(geo,material);
-  m.position.set(desvioCarretera(z),.015,z);
-  m.userData.tipo=tipo;
-  S.add(m);tramosTerrenoMoto.push(m);
- }
- crearTramoTerrenoMoto(-145,0);
- crearTramoTerrenoMoto(-187,1);
- crearTramoTerrenoMoto(-229,2);
 
 caja(200,.1,300,'#3f6b4f',0,-.2,-120);
 
@@ -1130,7 +1105,7 @@ for(const av of aviones){av.position.x+=av.userData.velocidad*dt;if(av.position.
 let paso=0;
 if(vivo&&!pausado){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const velocidadModo=modoLibreActivo?400:velocidadMaxima;const meta=fre?0:Math.min(velocidadModo/5,turbo?velocidadModo*1.25/5:(ace||cruceroActivo)?velocidadModo/5:0);vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
-paso=vel*dt;dist+=paso*1.5;for(const tramo of tramosTerrenoMoto){tramo.position.z+=paso*1.2-14*dt;tramo.position.x=desvioCarretera(tramo.position.z);if(tramo.position.z>35){const otros=tramosTerrenoMoto.filter(t=>t!==tramo);tramo.position.z=Math.min(...otros.map(t=>t.position.z))-42;tramo.userData.tipo=(tramo.userData.tipo+1)%tiposTerrenoMoto.length;tramo.material.color.set(tiposTerrenoMoto[tramo.userData.tipo].color)}}for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
+paso=vel*dt;dist+=paso*1.5;for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
 
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25)*sensibilidadDireccion);
@@ -1151,9 +1126,15 @@ g.position.x=d*(-6.4+12.8*k)+(k?0:i*.3);g.position.y=k>0&&k<1?Math.abs(Math.sin(
 if(!modoLibreActivo&&vivo&&vel>2&&Math.abs(sem.position.z-1.6)<1&&Math.abs(g.position.x-moto.position.x)<.8){chocar();$('msg').textContent='Atropellaste a un peatón. En el semáforo en rojo, frena y déjalos pasar.'}});
 if((!modoLibreActivo||persecucionLibre)&&poli.visible){
 if(huida>=0){persec+=dt;
-if(persec>5){poli.position.z+=(vel-(290/5))*dt;
-if(poli.position.z<=2&&caida<=0){arrestar()}
-else if(vel*5>290){huida=-1;decir('¡Escapaste de la policía! ¡Buena aceleración!');if(modoLibreActivo){persecucionLibre=false;botonPersecucion.textContent='🚨 Iniciar persecución';}}}}
+if(persec>5){
+ const velocidadJugador=vel*5;
+ if(velocidadJugador>290){huida=-1;decir('¡Escapaste de la policía! ¡Buena aceleración!');if(modoLibreActivo){persecucionLibre=false;botonPersecucion.textContent='🚨 Iniciar persecución';}}
+ else{
+  const acercamiento=Math.max(10,(290-velocidadJugador)/5);
+  poli.position.z-=acercamiento*dt;
+  if(poli.position.z<=2){poli.position.z=2;arrestar();}
+ }
+}}
 else {poli.position.z-=Math.max(18,vel*1.2)*dt;
 if(poli.position.z<-40){poli.visible=false;if(modoLibreActivo){persecucionLibre=false;botonPersecucion.textContent='🚨 Iniciar persecución'}}}}
 // patrulla por el carril: hay que hacerle espacio
