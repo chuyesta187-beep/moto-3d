@@ -256,6 +256,32 @@ const desvioCarretera=z=>curvaX(z+120)-curvaX(120);
 const carreteraPos=carretera.geometry.attributes.position;
 for(let i=0;i<carreteraPos.count;i++){const z=-carreteraPos.getY(i);carreteraPos.setX(i,carreteraPos.getX(i)+curvaX(z)-curvaX(120))}
 carreteraPos.needsUpdate=true;carretera.geometry.computeVertexNormals();carretera.rotation.x=-Math.PI/2;carretera.position.set(0,-.05,-120);S.add(carretera);
+ // Tramos temporales de tierra, barro y agua sobre la carretera.
+ const tramosTerrenoMoto=[];
+ const tiposTerrenoMoto=[
+  {nombre:'tierra',color:'#806044'},
+  {nombre:'barro',color:'#49372d'},
+  {nombre:'agua',color:'#315d78'}
+ ];
+ function crearTramoTerrenoMoto(z,tipo){
+  const geo=new THREE.PlaneGeometry(11.85,42,1,24);
+  geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const zz=-pos.getZ(i);
+   pos.setX(i,pos.getX(i)+desvioCarretera(zz)-desvioCarretera(0));
+  }
+  geo.computeVertexNormals();
+  const material=new THREE.MeshLambertMaterial({color:tiposTerrenoMoto[tipo].color});
+  const m=new THREE.Mesh(geo,material);
+  m.position.set(desvioCarretera(z),.015,z);
+  m.userData.tipo=tipo;
+  S.add(m);tramosTerrenoMoto.push(m);
+ }
+ crearTramoTerrenoMoto(-145,0);
+ crearTramoTerrenoMoto(-187,1);
+ crearTramoTerrenoMoto(-229,2);
+
 caja(200,.1,300,'#3f6b4f',0,-.2,-120);
 
 const disco=new THREE.Mesh(new THREE.CircleGeometry(14,32),new THREE.MeshBasicMaterial({color:'#ffd873',fog:false}));disco.position.set(0,12,-200);S.add(disco);
@@ -1090,7 +1116,7 @@ for(const av of aviones){av.position.x+=av.userData.velocidad*dt;if(av.position.
 let paso=0;
 if(vivo&&!pausado){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const velocidadModo=modoLibreActivo?800:velocidadMaxima;const meta=fre?0:turbo?velocidadModo*1.25/5:(ace||cruceroActivo)?velocidadModo/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
-paso=vel*dt;dist+=paso*1.5;for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
+paso=vel*dt;dist+=paso*1.5;for(const tramo of tramosTerrenoMoto){tramo.position.z+=paso*1.2-14*dt;tramo.position.x=desvioCarretera(tramo.position.z);if(tramo.position.z>35){tramo.position.z-=900;tramo.userData.tipo=(tramo.userData.tipo+1)%tiposTerrenoMoto.length;tramo.material.color.set(tiposTerrenoMoto[tramo.userData.tipo].color)}}for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
 
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25)*sensibilidadDireccion);
