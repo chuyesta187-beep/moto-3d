@@ -923,8 +923,71 @@ function clima(dt){
  if(tormenta){proximoRayo-=dt;if(proximoRayo<=0){flash=.16;proximoRayo=3+Math.random()*6;luzRelampago.intensity=7+Math.random()*8}}
  if(flash>0){flash-=dt;luzRelampago.intensity=Math.max(0,flash*55);pantallaRayo.style.opacity=String(Math.max(0,Math.min(.32,flash*1.8)))}else{luzRelampago.intensity=0;pantallaRayo.style.opacity='0'}
 }
+// Accidentes aleatorios entre vehículos NPC y respuesta de emergencias.
+const emergencias=new THREE.Group();S.add(emergencias);emergencias.visible=false;
+let relojAccidente=22+Math.random()*18,tiempoAccidente=0,accidenteActivo=false;
+function vehiculoEmergencia(g,color,esBomberos=false){
+ const v=new THREE.Group();g.add(v);
+ caja(1.9,.85,3.7,color,0,.8,0,v);
+ caja(1.65,.72,1.55,'#b9d8e8',0,1.55,-.35,v);
+ caja(1.72,.13,1.35,esBomberos?'#f4c21b':'#e9eef4',0,1.22,.05,v);
+ for(const x of[-.88,.88])for(const z of[-1.15,1.15]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,14),mat('#111318'));w.rotation.z=Math.PI/2;w.position.set(x,.38,z);v.add(w);
+ }
+ const baliza=caja(.85,.16,.35,'#ff2929',0,1.72,.25,v);
+ if(esBomberos){caja(.12,.65,.12,'#d7dce2',-.55,1.35,-.8,v);caja(.12,.65,.12,'#d7dce2',.55,1.35,-.8,v)}
+ v.userData.baliza=baliza;return v;
+}
+const escenaAccidente=new THREE.Group();emergencias.add(escenaAccidente);
+const autosChoque=[];
+for(let i=0;i<2;i++){
+ const a=new THREE.Group();escenaAccidente.add(a);
+ caja(1.75,.7,3.2,i?'#315e9c':'#9a3d35',0,.72,0,a);
+ caja(1.4,.65,1.5,'#9fc5d8',0,1.35,-.15,a);
+ for(const x of[-.88,.88])for(const z of[-1,1]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.2,12),mat('#101216'));w.rotation.z=Math.PI/2;w.position.set(x,.35,z);a.add(w)
+ }
+ a.position.set(i?2.1:-1.9,0,-38+i*.8);a.rotation.y=i?.24:-.32;autosChoque.push(a);
+}
+const camionBomberos=vehiculoEmergencia(escenaAccidente,'#d92727',true);
+const ambulancia=vehiculoEmergencia(escenaAccidente,'#f1f3f5');
+camionBomberos.position.set(-4,0,-72);ambulancia.position.set(4,0,-82);
+const bomberos=[];
+for(let i=0;i<3;i++){
+ const p=new THREE.Group();escenaAccidente.add(p);
+ caja(.42,.68,.28,'#e2a21c',0,1.05,0,p);
+ const cabeza=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),mat('#c99168'));cabeza.position.y=1.53;p.add(cabeza);
+ caja(.48,.13,.34,'#e6b92e',0,1.77,0,p);
+ p.position.set(-3.2+i*1.25,0,-34+(i%2)*2);bomberos.push(p);
+}
+const conos=[];
+for(let i=0;i<6;i++){
+ const c=new THREE.Group();escenaAccidente.add(c);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.27,.3,.09,8),mat('#242424'));base.position.y=.05;c.add(base);
+ const cono=new THREE.Mesh(new THREE.CylinderGeometry(.035,.17,.48,8),mat('#ff7b18'));cono.position.y=.32;c.add(cono);
+ conos.push(c);c.position.set(-6.5+i*2.6,0,-29-(i%2)*13);
+}
+function iniciarAccidenteNPC(){
+ accidenteActivo=true;tiempoAccidente=0;emergencias.visible=true;
+ escenaAccidente.position.set(desvioCarretera(-38),0,0);
+ camionBomberos.position.set(-4,0,-78);ambulancia.position.set(4,0,-90);
+ decir('Accidente entre vehículos: llegan bomberos y ambulancia');
+}
+function actualizarEmergencia(dt){
+ relojAccidente-=dt;
+ if(!accidenteActivo&&relojAccidente<=0){iniciarAccidenteNPC();relojAccidente=42+Math.random()*32}
+ if(!accidenteActivo)return;
+ tiempoAccidente+=dt;
+ camionBomberos.position.z=Math.min(-48,camionBomberos.position.z+dt*8);
+ ambulancia.position.z=Math.min(-55,ambulancia.position.z+dt*7);
+ const par=Math.floor(performance.now()/220)%2;
+ camionBomberos.userData.baliza.material.color.set(par?'#fff12b':'#ff2525');
+ ambulancia.userData.baliza.material.color.set(par?'#287dff':'#f5f5f5');
+ bomberos.forEach((p,i)=>{p.position.x=-3.2+i*1.25+Math.sin(tiempoAccidente*2+i)*.18;p.rotation.z=Math.sin(tiempoAccidente*2+i)*.08});
+ if(tiempoAccidente>19){accidenteActivo=false;emergencias.visible=false;relojAccidente=35+Math.random()*40}
+}
 const reloj=new THREE.Clock();
-(function ciclo(){requestAnimationFrame(ciclo);const dt=pausado?0:Math.min(reloj.getDelta(),.05);
+(function ciclo(){requestAnimationFrame(ciclo);const dt=pausado?0:Math.min(reloj.getDelta(),.05);actualizarEmergencia(dt);
 for(const av of aviones){av.position.x+=av.userData.velocidad*dt;if(av.position.x>82)av.position.x=-82;if(av.position.x< -82)av.position.x=82;av.position.y=av.userData.origenY+Math.sin(performance.now()*.00035+av.userData.fase)*.55;av.rotation.z=Math.sin(performance.now()*.0002+av.userData.fase)*.018;av.rotation.y=.12+Math.sin(performance.now()*.00012+av.userData.fase)*.035}
 let paso=0;
 if(vivo&&!pausado){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
