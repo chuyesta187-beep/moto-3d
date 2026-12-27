@@ -1065,8 +1065,22 @@ function actualizarEmergencia(dt){
  camionBomberos.userData.baliza.material.color.set(par?'#fff12b':'#ff2525');
  ambulancia.userData.baliza.material.color.set(par?'#287dff':'#f5f5f5');
  bomberos.forEach((p,i)=>{p.position.x=-3.2+i*1.25+Math.sin(tiempoAccidente*2+i)*.12;p.rotation.z=Math.sin(tiempoAccidente*2+i)*.06});
- // Se mantiene hasta que el jugador deja atrás el punto del accidente.
- if(escenaAccidente.position.z>24){
+ // Los restos quedan delante del jugador hasta que los atraviesa.
+ // Si el jugador llega a uno de los vehículos sin esquivarlo, termina la partida
+ // usando la misma pantalla de choque y reinicio que el tráfico normal.
+ if(vivo){
+  for(const resto of autosChoque){
+   const zMundo=escenaAccidente.position.z+resto.position.z;
+   const xMundo=escenaAccidente.position.x+resto.position.x;
+   if(Math.abs(zMundo)<2.7&&Math.abs(moto.position.x-xMundo)<1.55){
+    decir('¡Chocaste en la zona del accidente!');
+    chocar();
+    break;
+   }
+  }
+ }
+ // La escena se retira cuando ya quedó completamente detrás del jugador.
+ if(escenaAccidente.position.z>48){
   accidenteActivo=false;emergencias.visible=false;relojAccidente=50+Math.random()*45;
  }
 }
