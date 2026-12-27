@@ -936,10 +936,14 @@ let persec=0,persecucionLibre=false;const botonPersecucion=$('persecucionLibre')
 celda.style.cssText='position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:repeating-linear-gradient(90deg,transparent 0 46px,#9a9dac 46px 56px,transparent 56px 60px),#22202b;text-shadow:0 3px 6px #000,0 0 14px #000';
 cont.appendChild(celda);
 function encarcelar(){poli.visible=pat.visible=false;huida=-1;vivo=false;dedos.clear();aplicar();golpe(.6,.5);
-const fin=Date.now()+60000;celda.style.display='flex';
-(function cuenta(){const s=Math.ceil((fin-Date.now())/1000);
-if(s>0){celda.innerHTML='<h1>Estás en la cárcel</h1><div style="font-size:4rem">'+s+'</div><p>Te atrapó la policía. Sales cuando termine el minuto.</p>';setTimeout(cuenta,250)}
-else{celda.style.display='none';vel=0;turno=15;vivo=true;decir('Quedaste libre. ¡Respeta el semáforo!')}})()}
+const fianza=10000,fin=Date.now()+60000;let liberado=false,temporizador;
+celda.style.display='flex';
+function salirCarcel(mensaje){if(liberado)return;liberado=true;clearTimeout(temporizador);celda.style.display='none';vel=0;turno=15;vivo=true;decir(mensaje)}
+function cuenta(){if(liberado)return;const restantes=Math.max(0,Math.ceil((fin-Date.now())/1000));
+celda.innerHTML='<h1>Estás en la cárcel</h1><div style="font-size:4rem">'+restantes+'</div><p>Te atrapó la policía. Puedes esperar o pagar una fianza de <b>🪙 '+fianza.toLocaleString('es-CO')+'</b>.</p><button id="pagarFianza" style="padding:14px 24px;margin:12px;border:0;border-radius:12px;background:#e7b93f;color:#211900;font-weight:900;font-size:1rem">Pagar fianza · 10.000 🪙</button><p id="avisoFianza"></p>';
+celda.querySelector('#pagarFianza').onclick=()=>{if(monedas<fianza){celda.querySelector('#avisoFianza').textContent='No tienes suficientes monedas. Necesitas '+(fianza-monedas).toLocaleString('es-CO')+' más.';return}monedas-=fianza;guardarMonedas();$('monedasHUD').textContent='🪙 '+monedas.toLocaleString('es-CO');salirCarcel('Pagaste la fianza de 10.000 monedas. ¡Quedaste libre!')};
+if(restantes<=0)salirCarcel('Cumpliste tu tiempo. ¡Quedaste libre!');else temporizador=setTimeout(cuenta,250)}
+cuenta()}
 // arresto: el policía se baja, baja al piloto y le pone las esposas
 let arr=null;const reo=persona('#262040',0,0,S),agente=persona('#c8ff1a',0,0,S),esposas=new THREE.Group();
 bloque(.44,.14,.44,azul,0,2.08,0,agente);reo.visible=agente.visible=false;
