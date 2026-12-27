@@ -1,0 +1,9 @@
+{
+  "appId": "com.moto3d.game",
+  "appName": "Moto 3D",
+  "webDir": "www",
+  "backgroundColor": "#2b1d4e",
+  "android": {
+    "allowMixedContent": true
+  }
+}
