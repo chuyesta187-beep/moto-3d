@@ -269,7 +269,7 @@ carreteraPos.needsUpdate=true;carretera.geometry.computeVertexNormals();carreter
   const pos=geo.attributes.position;
   for(let i=0;i<pos.count;i++){
    const zz=-pos.getZ(i);
-   pos.setX(i,pos.getX(i)+desvioCarretera(zz)-desvioCarretera(0));
+   pos.setX(i,pos.getX(i)+desvioCarretera(z+zz)-desvioCarretera(z));
   }
   geo.computeVertexNormals();
   const material=new THREE.MeshLambertMaterial({color:tiposTerrenoMoto[tipo].color});
