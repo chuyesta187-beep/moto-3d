@@ -514,6 +514,28 @@ for(const lado of[-1,1]){
 }
 bloque(.48,.055,.09,verdeLuz,0,1.29,-.44,moto);
 const tableroMoto=pieza(new THREE.BoxGeometry(.28,.13,.06),cristalMoto,0,1.31,-.73,moto);tableroMoto.rotation.x=-.25;
+// Carenado deportivo de competición para la moto principal.
+const carenadoBase=pint('#071b17',.52,.24),acentoCarenado=pint('#00ed70',.48,.22),carbonCarenado=pint('#101820',.22,.55);
+for(const lado of[-1,1]){
+ const lateral=pieza(new THREE.SphereGeometry(1,20,14),verdeMoto,lado*.31,.91,-.23,moto);
+ lateral.scale.set(.19,.39,.73);lateral.rotation.x=-.18;
+ const faldon=pieza(new THREE.SphereGeometry(1,16,12),carenadoBase,lado*.34,.68,-.16,moto);
+ faldon.scale.set(.105,.19,.58);faldon.rotation.x=-.12;
+ tubo([lado*.32,1.05,-.43],[lado*.25,1.23,-.78],.025,acentoCarenado,moto);
+ tubo([lado*.32,.74,-.48],[lado*.25,.85,-.84],.025,metalMoto,moto);
+ const wing=pieza(new THREE.BoxGeometry(.12,.055,.42),acentoCarenado,lado*.38,.89,-.48,moto);wing.rotation.y=lado*.12;
+ const disco=pieza(new THREE.TorusGeometry(.27,.018,8,28),metalMoto,lado*.16,.47,-.92,moto);disco.rotation.y=Math.PI/2;
+ for(let k=0;k<5;k++)tubo([lado*.17,.47,-.92],[lado*.17,.47+Math.sin(k*1.256)*.22,-.92+Math.cos(k*1.256)*.22],.009,cromo,moto);
+}
+const nariz=pieza(new THREE.SphereGeometry(1,24,18),verdeMoto,0,1.02,-.82,moto);nariz.scale.set(.29,.34,.46);
+const parabrisas=pieza(new THREE.SphereGeometry(1,18,12),cristalMoto,0,1.37,-.73,moto);parabrisas.scale.set(.22,.23,.28);
+const faroCentral=pieza(new THREE.BoxGeometry(.28,.095,.045),luz('#e8fbff'),0,.91,-1.12,moto);
+for(const lado of[-1,1]){
+ pieza(new THREE.BoxGeometry(.09,.045,.04),luz('#00eaff'),lado*.2,.83,-1.105,moto);
+ pieza(new THREE.BoxGeometry(.11,.035,.035),luz('#ff2838'),lado*.17,.78,1.18,moto);
+}
+bloque(.64,.055,.07,carbonCarenado,0,.65,1.03,moto);
+bloque(.5,.045,.06,acentoCarenado,0,1.15,.42,moto);
 // carros: sedán, deportivo y camioneta
 
 const carros=[],colores=['#1e90ff','#f4f4f8','#7b3fe4','#ff7a1a','#0fb58a','#c9ccd6','#20202a'];
@@ -631,7 +653,11 @@ function pintarMoto(){const paleta=['#00d957','#00ff70'];moto.traverse(o=>{if(!o
 const filas=[];let libre=1,ace=0,fre=0,tur=0,carga=3;
 function poner(f){libre=Math.max(0,Math.min(2,libre+(Math.random()*3|0)-1));
 [0,1,2].filter(l=>l!==libre).forEach((l,j)=>f.c[j].position.x=[-4,0,4][l]+desvioCarretera(f.z))}
-function reiniciar(){dist=0;vel=0;dir=0;ace=fre=tur=0;carga=3;libre=1;moto.position.x=0;filas.length=0;
+function reiniciar(){dist=0;vel=0;dir=0;ace=fre=tur=0;carga=3;libre=1;moto.position.x=0;
+ accidenteActivo=false;emergencias.visible=false;relojAccidente=24+Math.random()*25;
+ motosNPC.forEach(b=>{b.userData.accidenteDetenido=false;b.rotation.z=0});
+ carros.forEach(c=>{c.userData.accidenteDetenido=false;c.rotation.z=0});
+ filas.length=0;
 for(let i=0;i<6;i++){const f={z:-40-i*24,c:[carros[i*2],carros[i*2+1]]};poner(f);f.c.forEach(c=>{c.position.z=f.z;Object.assign(c.userData,{carril:[-4,0,4].indexOf(c.position.x-desvioCarretera(f.z)),sig:null,t:1+Math.random()*4})});filas.push(f)}}
 // acabados de los carros
 carros.forEach((c,i)=>{if(c.userData.L>2)return;const t=i%4,pintura=c.children[0].material,techo=[1.6,1.48,1.75,1.7][t];
@@ -1016,24 +1042,33 @@ for(let i=0;i<6;i++){
  const cono=new THREE.Mesh(new THREE.CylinderGeometry(.035,.17,.48,8),mat('#ff7b18'));cono.position.y=.32;c.add(cono);
  conos.push(c);c.position.set(-6.5+i*2.6,0,-29-(i%2)*13);
 }
+// Los accidentes son puntos fijos del mundo: avanzan con la misma referencia
+// espacial que la carretera y el tráfico, no persiguen al jugador.
+let posicionAccidente=-110;
 function iniciarAccidenteNPC(){
  accidenteActivo=true;tiempoAccidente=0;emergencias.visible=true;
- escenaAccidente.position.set(desvioCarretera(-38),0,0);
- camionBomberos.position.set(-4,0,-78);ambulancia.position.set(4,0,-90);
- decir('Accidente entre vehículos: llegan bomberos y ambulancia');
+ posicionAccidente=-110-Math.random()*45;
+ escenaAccidente.position.set(desvioCarretera(posicionAccidente),0,posicionAccidente+38);
+ camionBomberos.position.set(-4,0,-72);ambulancia.position.set(4,0,-82);
+ decir('Accidente en la carretera: bomberos y ambulancia en el lugar');
 }
 function actualizarEmergencia(dt){
- relojAccidente-=dt;
- if(!accidenteActivo&&relojAccidente<=0){iniciarAccidenteNPC();relojAccidente=42+Math.random()*32}
- if(!accidenteActivo)return;
+ if(!accidenteActivo){
+  relojAccidente-=dt;
+  if(relojAccidente<=0){iniciarAccidenteNPC();relojAccidente=55+Math.random()*35}
+  return;
+ }
+ // El punto fijo se desplaza en coordenadas relativas igual que el asfalto.
+ escenaAccidente.position.z+=(vel*1.2-14)*dt;
  tiempoAccidente+=dt;
- camionBomberos.position.z=Math.min(-48,camionBomberos.position.z+dt*8);
- ambulancia.position.z=Math.min(-55,ambulancia.position.z+dt*7);
  const par=Math.floor(performance.now()/220)%2;
  camionBomberos.userData.baliza.material.color.set(par?'#fff12b':'#ff2525');
  ambulancia.userData.baliza.material.color.set(par?'#287dff':'#f5f5f5');
- bomberos.forEach((p,i)=>{p.position.x=-3.2+i*1.25+Math.sin(tiempoAccidente*2+i)*.18;p.rotation.z=Math.sin(tiempoAccidente*2+i)*.08});
- if(tiempoAccidente>19){accidenteActivo=false;emergencias.visible=false;relojAccidente=35+Math.random()*40}
+ bomberos.forEach((p,i)=>{p.position.x=-3.2+i*1.25+Math.sin(tiempoAccidente*2+i)*.12;p.rotation.z=Math.sin(tiempoAccidente*2+i)*.06});
+ // Se mantiene hasta que el jugador deja atrás el punto del accidente.
+ if(escenaAccidente.position.z>24){
+  accidenteActivo=false;emergencias.visible=false;relojAccidente=50+Math.random()*45;
+ }
 }
 const reloj=new THREE.Clock();
 (function ciclo(){requestAnimationFrame(ciclo);const dt=pausado?0:Math.min(reloj.getDelta(),.05);actualizarEmergencia(dt);
@@ -1077,7 +1112,12 @@ if(caida>0)vel=0
 // Las motos avanzan por los carriles y se reciclan al pasar junto al jugador.
 for(const b of motosNPC){
  const p=b.position,u=b.userData,antes=p.z;
+ if(u.accidenteDetenido){continue}
  p.z+=paso*1.2-14*dt;
+ // Si una moto NPC alcanza el punto del accidente, queda detenida en la escena.
+ if(accidenteActivo&&Math.abs(p.z-(escenaAccidente.position.z+38))<2.5&&Math.abs(p.x-escenaAccidente.position.x)<3.4){
+  u.accidenteDetenido=true;b.rotation.z=(u.lane%2?-.28:.28);b.position.x+=u.lane===1?1.1:-.7;
+ }
  if(p.z>20){p.z-=300;u.lane=(u.lane+1+(Math.random()*2|0))%3;p.x=[-4,0,4][u.lane]+desvioCarretera(p.z)}
  else if(p.z<-430){p.z+=300;u.lane=(u.lane+1)%3;p.x=[-4,0,4][u.lane]+desvioCarretera(p.z)}
  else p.x+=desvioCarretera(p.z)-desvioCarretera(antes);
@@ -1094,7 +1134,11 @@ for(const b of motosNPC){
  }
 }
 for(const c of carros){const u=c.userData,p=c.position;
+if(u.accidenteDetenido)continue;
 const zAnterior=p.z;p.z+=paso*1.2-14*dt;
+if(accidenteActivo&&Math.abs(p.z-(escenaAccidente.position.z+38))<2.8&&Math.abs(p.x-escenaAccidente.position.x)<3.5){
+ u.accidenteDetenido=true;c.rotation.z=(c.position.x<escenaAccidente.position.x?-.16:.16);
+}
 if(p.z>20){p.z-=144;u.sig=null;p.x=X[u.carril]+desvioCarretera(p.z)}else if(p.z<-124){p.z+=144;u.sig=null;p.x=X[u.carril]+desvioCarretera(p.z)}else p.x+=desvioCarretera(p.z)-desvioCarretera(zAnterior)
 if(estado===2&&p.z-u.L<sem.position.z+1&&p.z-u.L>sem.position.z-2)p.z=sem.position.z+1+u.L;
 // frena detrás de la moto o de otro carro
