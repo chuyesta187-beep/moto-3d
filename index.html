@@ -1116,7 +1116,7 @@ for(const av of aviones){av.position.x+=av.userData.velocidad*dt;if(av.position.
 let paso=0;
 if(vivo&&!pausado){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const velocidadModo=modoLibreActivo?800:velocidadMaxima;const meta=fre?0:turbo?velocidadModo*1.25/5:(ace||cruceroActivo)?velocidadModo/5:0;vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
-paso=vel*dt;dist+=paso*1.5;for(const tramo of tramosTerrenoMoto){tramo.position.z+=paso*1.2-14*dt;tramo.position.x=desvioCarretera(tramo.position.z);if(tramo.position.z>35){tramo.position.z-=900;tramo.userData.tipo=(tramo.userData.tipo+1)%tiposTerrenoMoto.length;tramo.material.color.set(tiposTerrenoMoto[tramo.userData.tipo].color)}}for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
+paso=vel*dt;dist+=paso*1.5;for(const tramo of tramosTerrenoMoto){tramo.position.z+=paso*1.2-14*dt;tramo.position.x=desvioCarretera(tramo.position.z);if(tramo.position.z>35){const otros=tramosTerrenoMoto.filter(t=>t!==tramo);tramo.position.z=Math.min(...otros.map(t=>t.position.z))-42;tramo.userData.tipo=(tramo.userData.tipo+1)%tiposTerrenoMoto.length;tramo.material.color.set(tiposTerrenoMoto[tramo.userData.tipo].color)}}for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
 
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25)*sensibilidadDireccion);
