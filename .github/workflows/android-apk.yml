@@ -1,0 +1,61 @@
+name: Crear APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Instalar Capacitor
+        run: npm install
+
+      - name: Preparar archivos del juego
+        run: |
+          mkdir -p www
+          cp index.html intro-moto.webp manifest.webmanifest sw.js www/
+          cp -r icons www/icons
+
+      - name: Crear proyecto Android
+        run: npx cap add android
+
+      - name: Sincronizar juego
+        run: npx cap sync android
+
+      - name: Forzar pantalla horizontal
+        run: |
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Construir APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Moto-3D-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
