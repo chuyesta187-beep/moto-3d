@@ -233,8 +233,10 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 window.addEventListener('error',e=>{let p=document.getElementById('errorJuego');if(!p){p=document.createElement('div');p.id='errorJuego';p.style.cssText='position:absolute;z-index:99;left:12px;right:12px;top:12px;padding:12px;background:#5b1010;color:#fff;font:14px system-ui;border:2px solid #ff7777;border-radius:10px;white-space:pre-wrap';document.getElementById('juego').appendChild(p)}p.textContent='Error al cargar la escena 3D: '+(e.message||'error desconocido')+' (línea '+(e.lineno||'?')+')';});
 window.addEventListener('unhandledrejection',e=>{let p=document.getElementById('errorJuego');if(!p){p=document.createElement('div');p.id='errorJuego';p.style.cssText='position:absolute;z-index:99;left:12px;right:12px;top:12px;padding:12px;background:#5b1010;color:#fff;font:14px system-ui;border:2px solid #ff7777;border-radius:10px';document.getElementById('juego').appendChild(p)}p.textContent='Error 3D: '+String(e.reason)});
 const $=id=>document.getElementById(id), cont=$('juego');
-const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.outputEncoding=THREE.sRGBEncoding;cont.prepend(R.domElement);
+// Perfil gráfico adaptativo para móviles y equipos de escritorio.
+const movilLigero=matchMedia('(max-width: 700px)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+const R=new THREE.WebGLRenderer({antialias:!movilLigero,powerPreference:movilLigero?'low-power':'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio||1,movilLigero?1.25:1.75));R.outputEncoding=THREE.sRGBEncoding;cont.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color('#e8785a');S.fog=new THREE.Fog('#e8785a',30,140);
 const C=new THREE.PerspectiveCamera(70,1,.1,300);
 let giroCamara=0,arrastreCamara=null;
@@ -354,17 +356,22 @@ crearAvion(-72,34,-690,.78,4.6);
 const nubes=[];
 for(let i=0;i<10;i++){
  const nube=new THREE.Group();
- for(let j=0;j<5;j++){
-  const m=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*2,10,8),new THREE.MeshLambertMaterial({color:'#dce5ef'}));
+ for(let j=0;j<6;j++){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(2.7+Math.random()*2.4,movilLigero?8:12,8),new THREE.MeshLambertMaterial({color:'#e8f0f7'}));
   m.position.set((j-2)*3,Math.random()*1.5,Math.random()*2);m.scale.y=.55;nube.add(m);
  }
  nube.position.set((i%2?1:-1)*(25+(i%5)*12),23+(i%3)*3,-i*48-30);S.add(nube);nubes.push(nube);
 }
 
+// Halo solar suave para dar profundidad al cielo y al horizonte.
+const haloSol=new THREE.Mesh(new THREE.SphereGeometry(2.8,18,14),new THREE.MeshBasicMaterial({color:'#fff0bd',transparent:true,opacity:.22,depthWrite:false}));
+haloSol.position.set(-34,34,-190);S.add(haloSol);
+const nucleoSol=new THREE.Mesh(new THREE.SphereGeometry(1.25,18,14),new THREE.MeshBasicMaterial({color:'#fff4d6',fog:false}));
+nucleoSol.position.copy(haloSol.position);S.add(nucleoSol);
 // modelos
 const negro=pint('#121118',.1,.8),cromo=pint('#d8dbe4',.8,.25),vidrio=pint('#1a2440',.7,.08),traje=pint('#211c36',.2,.6),metalOscuro=pint('#30343d',.75,.38);
 const luz=c=>new THREE.MeshBasicMaterial({color:c});
-function pieza(geo,m,x,y,z,p){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
+function pieza(geo,m,x,y,z,p){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=!movilLigero;p.add(o);return o}
 const bloque=(w,h,d,m,x,y,z,p)=>pieza(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
 // perfil lateral [z,y] extruido con bordes redondeados
 function perfil(pts,ancho,m,p,bisel=.1){const f=new THREE.Shape();f.moveTo(...pts[0]);pts.slice(1).forEach(q=>q.length>2?f.quadraticCurveTo(...q):f.lineTo(...q));
@@ -497,7 +504,18 @@ for(const x of[-1,1]){
   for(let k=0;k<6;k++)tubo([x*.23,.63+k*.035,-.43],[x*.23,.63+k*.035,-.12],.009,metalMoto,moto);
   pieza(new THREE.SphereGeometry(.035,10,8),verdeLuz,x*.35,1.1,.14,moto);
 }
+// Acabado extra de la moto del jugador: laterales, escape y tablero.
+for(const lado of[-1,1]){
+ perfil([[-.58,.7],[-.48,1.02],[.12,1.12,.32,1.02],[.55,.78],[.35,.57],[-.35,.58],[-.58,.7]],.13,verdeMoto,moto,.035).position.x=lado*.29;
+ tubo([lado*.25,.48,.72],[lado*.32,.58,-.25],.035,metalMoto,moto);
+ const escape=pieza(new THREE.CylinderGeometry(.075,.11,.68,12),metalMoto,lado*.24,.55,.78,moto);escape.rotation.x=Math.PI/2;
+ pieza(new THREE.TorusGeometry(.09,.025,8,16),negroMoto,lado*.24,.55,1.12,moto).rotation.x=Math.PI/2;
+ bloque(.12,.055,.34,negroMoto,lado*.43,1.05,.2,moto);
+}
+bloque(.48,.055,.09,verdeLuz,0,1.29,-.44,moto);
+const tableroMoto=pieza(new THREE.BoxGeometry(.28,.13,.06),cristalMoto,0,1.31,-.73,moto);tableroMoto.rotation.x=-.25;
 // carros: sedán, deportivo y camioneta
+
 const carros=[],colores=['#1e90ff','#f4f4f8','#7b3fe4','#ff7a1a','#0fb58a','#c9ccd6','#20202a'];
 for(let i=0;i<12;i++){const g=new THREE.Group(),m=pint(colores[i%7]),t=i%4,alto=[0,-.12,.3,.1][t];
 const bus=i===3||i===8,camion=i===5||i===10;g.userData.L=bus?4:camion?3.8:1.9;
@@ -551,8 +569,8 @@ if(i===0||i===6){
 }
 S.add(g);carros.push(g)}
 // sombras
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
-sol.castShadow=true;sol.intensity=1.3;sol.shadow.mapSize.set(2048,2048);
+R.shadowMap.enabled=!movilLigero;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
+sol.castShadow=!movilLigero;sol.intensity=1.3;sol.shadow.mapSize.set(movilLigero?512:1024,movilLigero?512:1024);
 Object.assign(sol.shadow.camera,{left:-15,right:15,top:30,bottom:-30});sol.position.set(-8,18,6);sol.target.position.set(0,0,-18);S.add(sol.target);
 S.children[0].intensity=.85;carretera.receiveShadow=true;
 for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(new THREE.Vector3(desvioCarretera(z)+lado*6.05,.12,z));const borde=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos),120,.055,6,false),mat('#cfd2da'));S.add(borde);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',lado*6.4,.35,-i*6))}
@@ -588,6 +606,18 @@ function crearMotoNPC(indice){
  cabeza.position.set(0,1.86,-.02);g.add(cabeza);
  const casco=new THREE.Mesh(new THREE.SphereGeometry(.225,14,10),pint(indice%2?'#f2c84b':'#e9edf4',.25,.35));
  casco.position.set(0,1.91,-.035);g.add(casco);
+ // Piloto NPC con equipo, brazos, piernas y visor integral.
+ const ropa=pint(indice%3===0?'#202a36':indice%3===1?'#303b4a':'#8b2635',.18,.62);
+ const pantalon=pint('#171c25',.12,.78),guantes=pint('#090d12',.2,.55);
+ for(const lado of[-1,1]){
+  tubo([lado*.18,1.55,.08],[lado*.25,1.34,-.28],.075,ropa,g);
+  tubo([lado*.25,1.34,-.28],[lado*.2,1.12,-.53],.055,guantes,g);
+  tubo([lado*.13,1.28,.18],[lado*.27,.76,.46],.09,pantalon,g);
+  tubo([lado*.27,.76,.46],[lado*.26,.57,.65],.075,guantes,g);
+ }
+ const visorNPC=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:'#172c3d',transparent:true,opacity:.92}));
+ visorNPC.position.set(0,1.94,-.19);visorNPC.scale.set(1.15,.62,.7);g.add(visorNPC);
+ tubo([-.25,.78,.25],[.25,.78,.25],.035,metalMotoNPC,g);
  const faro=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),new THREE.MeshBasicMaterial({color:'#fff0b5'}));
  faro.position.set(0,.85,-.82);g.add(faro);
  const stop=new THREE.Mesh(new THREE.BoxGeometry(.2,.1,.055),new THREE.MeshBasicMaterial({color:'#ff2020'}));
@@ -596,7 +626,7 @@ function crearMotoNPC(indice){
  g.position.set([-4,0,4][g.userData.lane]+desvioCarretera(-155-indice*36),0,-155-indice*36);
  S.add(g);motosNPC.push(g);
 }
-for(let i=0;i<8;i++)crearMotoNPC(i);
+for(let i=0;i<(movilLigero?6:8);i++)crearMotoNPC(i);
 function pintarMoto(){const paleta=['#00d957','#00ff70'];moto.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(!m||!m.color)continue;const h='#'+m.color.getHexString();if(['#00d957','#00ff70'].includes(h))m.color.set(paleta[h==='#00d957'?0:1]);}});}pintarMoto();
 const filas=[];let libre=1,ace=0,fre=0,tur=0,carga=3;
 function poner(f){libre=Math.max(0,Math.min(2,libre+(Math.random()*3|0)-1));
@@ -612,7 +642,26 @@ bloque(.9,.24,.06,negro,0,.68,-2.07,c);for(const y of[.62,.72])bloque(.86,.025,.
 bloque(1.75,.14,.16,negro,0,.43,-2,c);bloque(.55,.17,.02,luz('#ffd21f'),0,.5,2.11,c);
 bloque(1.3,.035,.03,luz('#ff2a2a'),0,.98,2.06,c);bloque(.04,.2,.25,negro,0,techo+.14,t>1?.8:.55,c);
 if(t===2)for(const x of[-.6,.6]){bloque(.07,.07,1.6,cromo,x,1.93,.55,c)}})
+// Detalles premium para los carros: espejos, parrilla, ópticas y llantas.
+for(const [i,c] of carros.entries()){
+ if(c.userData.L>2)continue;
+ for(const lado of[-1,1]){
+  tubo([lado*.91,1.25,-.38],[lado*1.2,1.34,-.55],.045,metalOscuro,c);
+  pieza(new THREE.SphereGeometry(.075,10,8),cromo,lado*1.2,1.34,-.55,c).scale.set(1.25,.7,.45);
+  bloque(.035,.045,.95,cromo,lado*.94,1.02,.15,c);
+  for(const z of[-1.2,1.2]){
+   const aro=pieza(new THREE.TorusGeometry(.235,.025,7,18),cromo,lado*1.04,.4,z,c);aro.rotation.y=Math.PI/2;
+  }
+ }
+ bloque(.72,.2,.045,metalOscuro,0,.68,-2.12,c);
+ for(let k=0;k<4;k++)bloque(.035,.13,.025,cromo,-.25+k*.17,.68,-2.15,c);
+ for(const lado of[-1,1]){
+  pieza(new THREE.BoxGeometry(.28,.11,.045),luz('#fff4d0'),lado*.68,.94,-2.13,c);
+  pieza(new THREE.BoxGeometry(.25,.045,.04),luz('#ff3845'),lado*.68,.91,2.13,c);
+ }
+}
 // Detalle visual extra: acabados más realistas SOLO en los vehículos
+
 const discoFreno=pint('#9ca3af',.85,.32), goma=pint('#08090d',.05,.92);
 function discoRueda(grupo,radio,ancho){
   const d=pieza(new THREE.TorusGeometry(radio*.67,.035,8,28),discoFreno,0,0,0,grupo);
@@ -787,7 +836,7 @@ const tecla=(k,v)=>{if(k==='ArrowUp')ace=v;if(k==='ArrowDown')fre=v;if(k===' ')t
 addEventListener('keydown',e=>tecla(e.key,1));addEventListener('keyup',e=>tecla(e.key,0));
 onkeydown=e=>{if(e.key==='ArrowLeft')dir=-1;if(e.key==='ArrowRight')dir=1};
 onkeyup=e=>{if(e.key==='ArrowLeft'&&dir<0||e.key==='ArrowRight'&&dir>0)dir=0};
-function tam(){const w=cont.clientWidth,h=cont.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
+function tam(){const w=cont.clientWidth,h=cont.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,movilLigero?1.25:1.75));R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
 addEventListener('resize',tam);tam();
 function chocar(){if(!vivo)return;golpe(.9,1);vivo=false;pausado=false;panelPausa.style.display='none';$('pausar').style.display='none';dir=0;cruceroActivo=false;const d=dist|0;if(d>record){record=d;try{localStorage.setItem('moto-record',d)}catch(e){}}
 $('msg').textContent=`¡Fin del recorrido! ${(d/1000).toFixed(2)} km recorridos. Récord: ${record} m.`;$('go').textContent='Jugar otra vez';$('menu').style.display='flex'}
@@ -894,7 +943,7 @@ const haz=new THREE.MeshBasicMaterial({color:'#fff2b0',transparent:true,opacity:
 function charco(p,z){const m=new THREE.Mesh(new THREE.CircleGeometry(1,20),haz);m.rotation.x=-Math.PI/2;m.scale.set(1.3,3.5,1);m.position.set(0,.06,z);p.add(m);return m}
 const luces=carros.map(c=>charco(c,-c.userData.L-3.5));luces.push(charco(poli,-5),charco(pat,-5));
 const farola=new THREE.SpotLight('#fff2c0',0,45,.5,.5);S.add(farola,farola.target);const rayo=charco(S,0);
-const n=500,gotas=new Float32Array(n*3);for(let i=0;i<n;i++)gotas.set([Math.random()*30-15,Math.random()*14,-Math.random()*40+6],i*3);
+const n=movilLigero?260:500,gotas=new Float32Array(n*3);for(let i=0;i<n;i++)gotas.set([Math.random()*30-15,Math.random()*14,-Math.random()*40+6],i*3);
 const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(gotas,3));
 const lluvia=new THREE.Points(gg,new THREE.PointsMaterial({color:'#cfe0ff',size:.09,transparent:true,opacity:.8}));S.add(lluvia);
 // Climas con cambios aleatorios: día, atardecer, noche, lluvia, niebla y tormenta.
