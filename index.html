@@ -19,7 +19,7 @@ html,body{height:100%}
 body{background:#2b1d4e;color:#fff;font-family:'Racing Sans One',Impact,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #juego{position:relative;height:100%}
 canvas{display:block}
-#hud{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;font-size:1.35rem;text-shadow:0 2px 4px #0008;gap:10px;flex-wrap:wrap}
+#hud{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;font-size:1.35rem;text-shadow:0 2px 4px #0008;gap:10px;flex-wrap:wrap} #monedasHUD{color:#ffd45c;background:#171b2dcc;border:1px solid #ffd45c88;border-radius:12px;padding:4px 10px;font:700 1rem system-ui,sans-serif}
 .ctl{position:absolute;bottom:28px;width:104px;height:104px;border-radius:28px;border:2px solid #ffffffa8;background:linear-gradient(145deg,#38435e,#151b2c 72%);box-shadow:inset 0 2px 0 #ffffff35,inset 0 -5px 0 #080d19,0 8px 0 #080d19,0 13px 22px #0009;display:grid;place-items:center;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;overflow:visible;transition:transform .09s,filter .12s,box-shadow .09s}
 .ctl svg{width:48px;height:48px;fill:none;stroke:#eaf4ff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 2px 2px #0008)}
 .control-icon{width:62px!important;height:62px!important;stroke:#eaf4ff!important;stroke-width:3.2!important;filter:drop-shadow(0 0 5px #49bfff) drop-shadow(0 2px 3px #000)!important}
@@ -177,7 +177,7 @@ p{font-family:system-ui,sans-serif;max-width:32ch}
 </head>
 <body>
 <div id="juego">
-<div id="hud"><span id="m">0.00 km</span><span id="v">0 km/h</span></div>
+<div id="hud"><span id="m">0.00 km</span><span id="v">0 km/h</span><span id="monedasHUD">🪙 5000</span></div>
 <button class="ctl" id="izq" aria-label="Izquierda"><svg class="control-icon arrow" viewBox="0 0 64 64" aria-hidden="true"><path d="M39 9 16 32l23 23M17 32h31"/></svg></button>
 <button class="ctl" id="der" aria-label="Derecha"><svg class="control-icon arrow" viewBox="0 0 64 64" aria-hidden="true"><path d="m25 9 23 23-23 23M47 32H17"/></svg></button>
 <button class="ctl" id="ace"><svg class="control-icon" viewBox="0 0 96 96" aria-hidden="true"><path d="M16 55h12l8-15h27l8 15h9v18H16zM35 40V27q0-7 7-7h12q7 0 7 7v13M42 29h12M22 61h50M28 73v5m38-5v5M75 18l8-8m-1 20 10-2"/></svg><b>Acelerar</b></button>
@@ -599,8 +599,8 @@ sol.castShadow=!movilLigero;sol.intensity=1.3;sol.shadow.mapSize.set(movilLigero
 Object.assign(sol.shadow.camera,{left:-15,right:15,top:30,bottom:-30});sol.position.set(-8,18,6);sol.target.position.set(0,0,-18);S.add(sol.target);
 S.children[0].intensity=.85;carretera.receiveShadow=true;
 for(const lado of[-1,1]){const puntos=[];for(let z=-270;z<=30;z+=10)puntos.push(new THREE.Vector3(desvioCarretera(z)+lado*6.05,.12,z));const borde=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(puntos),120,.055,6,false),mat('#cfd2da'));S.add(borde);for(let i=0;i<30;i++)moviles.push(caja(.12,.7,.12,'#8a8d9a',lado*6.4,.35,-i*6))}
-let vivo=false,pausado=false,dist=0,vel=0,dir=0,record=0,velocidadMaxima=300,modoLibreActivo=false,cruceroActivo=false,derrapeActivo=0,sensibilidadDireccion=1;
-try{record=+localStorage.getItem('moto-record')||0;localStorage.removeItem('moto-nivel-velocidad');localStorage.removeItem('moto-modelo');localStorage.removeItem('moto-nmas')}catch(e){}
+let vivo=false,pausado=false,dist=0,vel=0,dir=0,record=0,monedas=5000,monedasGanadas=0,velocidadMaxima=300,modoLibreActivo=false,cruceroActivo=false,derrapeActivo=0,sensibilidadDireccion=1;
+try{record=+localStorage.getItem('moto-record')||0;monedas=localStorage.getItem('moto-monedas')===null?5000:Math.max(0,+localStorage.getItem('moto-monedas')||0);localStorage.removeItem('moto-nivel-velocidad');localStorage.removeItem('moto-modelo');localStorage.removeItem('moto-nmas')}catch(e){}
 
 // Motos NPC que circulan por los carriles junto al tráfico.
 const motosNPC=[];
@@ -825,7 +825,7 @@ for(const z of[-c.userData.L-.16,c.userData.L+.16])bloque(.3,.22,.1,luz('#ffb000
 const viento=[];for(let i=0;i<40;i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,4),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.35}));
 l.position.set((i%2?1:-1)*(3+Math.random()*6),.5+Math.random()*5,-Math.random()*60);S.add(l);viento.push(l)}
 reiniciar();
-function iniciarPartida(abierto){accidenteActivo=false;emergencias.visible=false;relojAccidente=24+Math.random()*25;modoLibreActivo=!!abierto;persecucionLibre=false;$('persecucionLibre').style.display=modoLibreActivo?'block':'none';$('persecucionLibre').textContent='🚨 Iniciar persecución';pausado=false;cruceroActivo=false;$('cru').classList.remove('activo');$('pausaPanel').style.display='none';$('pausar').style.display='block';audio();caida=-9;turno=10;pat.visible=false;destino=0;pique=3;sem.position.z=-220;reloj2=0;poli.visible=false;multas=0;aviso.textContent='';reiniciar();carros.forEach(c=>c.visible=!modoLibreActivo);peatones.forEach(g=>g.visible=!modoLibreActivo);focos.forEach(f=>f.visible=!modoLibreActivo);sem.visible=!modoLibreActivo;vivo=true;$('msg').textContent=modoLibreActivo?'Mundo abierto: conduce libremente.':'Esquiva el tráfico y evita a la policía.';$('menu').style.display='none'}$('go').onclick=()=>iniciarPartida(false);$('mundoAbierto').onclick=()=>{$('selectorModoLibre').style.display='flex';$('menu').style.display='none'};$('elegirLibre').onclick=()=>{$('selectorModoLibre').style.display='none';iniciarPartida(true)};$('elegirPersecucion').onclick=()=>{$('selectorModoLibre').style.display='none';iniciarPartida(true);setTimeout(()=>botonPersecucion.click(),0)};$('cancelarModoLibre').onclick=()=>{$('selectorModoLibre').style.display='none';$('menu').style.display='flex'};
+function iniciarPartida(abierto){accidenteActivo=false;emergencias.visible=false;relojAccidente=24+Math.random()*25;modoLibreActivo=!!abierto;persecucionLibre=false;monedasGanadas=0;$('persecucionLibre').style.display=modoLibreActivo?'block':'none';$('persecucionLibre').textContent='🚨 Iniciar persecución';pausado=false;cruceroActivo=false;$('cru').classList.remove('activo');$('pausaPanel').style.display='none';$('pausar').style.display='block';audio();caida=-9;turno=10;pat.visible=false;destino=0;pique=3;sem.position.z=-220;reloj2=0;poli.visible=false;multas=0;aviso.textContent='';reiniciar();carros.forEach(c=>c.visible=!modoLibreActivo);peatones.forEach(g=>g.visible=!modoLibreActivo);focos.forEach(f=>f.visible=!modoLibreActivo);sem.visible=!modoLibreActivo;vivo=true;$('msg').textContent=modoLibreActivo?'Mundo abierto: conduce libremente.':'Esquiva el tráfico y evita a la policía.';$('menu').style.display='none'}$('go').onclick=()=>iniciarPartida(false);$('mundoAbierto').onclick=()=>{$('selectorModoLibre').style.display='flex';$('menu').style.display='none'};$('elegirLibre').onclick=()=>{$('selectorModoLibre').style.display='none';iniciarPartida(true)};$('elegirPersecucion').onclick=()=>{$('selectorModoLibre').style.display='none';iniciarPartida(true);setTimeout(()=>botonPersecucion.click(),0)};$('cancelarModoLibre').onclick=()=>{$('selectorModoLibre').style.display='none';$('menu').style.display='flex'};
 // Pausa, ajustes gráficos y configuración de controles.
 const panelPausa=$('pausaPanel'),calidadBtns=[...panelPausa.querySelectorAll('[data-calidad]')],controlesBtns=[...panelPausa.querySelectorAll('[data-control]')];
 let calidadActual='media',visibilidadControles={tur:true,pit:true,pic:true,cru:true,drift:true};
@@ -918,7 +918,7 @@ bloque(1.72,.12,.2,negroPol,0,1.24,1.55,poli);
 const sirena=[-.48,.48].map((x,i)=>bloque(.58,.2,.32,luz(i?'#287bff':'#ff2638'),x,1.82,.22,poli));
 const pat=poli.clone(true);S.add(pat);
 const aviso=document.createElement('div');aviso.style.cssText='position:absolute;top:58px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1.2rem;color:#ffd21f;text-shadow:0 2px 4px #000;pointer-events:none';cont.insertBefore(aviso,$('menu'));
-function decir(t){aviso.textContent=t;clearTimeout(tAviso);tAviso=setTimeout(()=>aviso.textContent='',3000)}
+function decir(t){aviso.textContent=t;clearTimeout(tAviso);tAviso=setTimeout(()=>aviso.textContent='',3000)} function guardarMonedas(){try{localStorage.setItem('moto-monedas',String(monedas))}catch(e){}} function imponerMulta(){const costo=1500;multas++;monedas=Math.max(0,monedas-costo);guardarMonedas();$('monedasHUD').textContent='🪙 '+monedas.toLocaleString('es-CO');poli.visible=false;huida=-1;persec=0;if(modoLibreActivo){persecucionLibre=false;botonPersecucion.textContent='🚨 Iniciar persecución'}if(multas>=3){decir('Tercera multa: -1.500 monedas. ¡A la cárcel!');arrestar()}else{decir('MULTA policial: -1.500 monedas. Multas: '+multas+'/3')}}
 // policías en el semáforo y tres peatones
 function persona(ropa,x,z,p){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);
 for(const k of[-.16,.16])tubo([k,0,0],[k,.9,0],.12,azul,g);tubo([0,.9,0],[0,1.6,0],.26,pint(ropa,.1,.7),g);
@@ -1105,7 +1105,7 @@ for(const av of aviones){av.position.x+=av.userData.velocidad*dt;if(av.position.
 let paso=0;
 if(vivo&&!pausado){const turbo=tur&&carga>0;carga=Math.max(0,Math.min(3,carga+(turbo?-dt:dt*.25)));
 const velocidadModo=modoLibreActivo?400:velocidadMaxima;const meta=fre?0:Math.min(velocidadModo/5,turbo?velocidadModo*1.25/5:(ace||cruceroActivo)?velocidadModo/5:0);vel+=(meta-vel)*Math.min(1,dt*(fre?3:meta?1.8:.6));if(vel<.3&&!meta)vel=0;
-paso=vel*dt;dist+=paso*1.5;for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
+paso=vel*dt;dist+=paso*1.5;const nuevasMonedas=Math.floor(dist/100)-monedasGanadas;if(nuevasMonedas>0){monedas+=nuevasMonedas;monedasGanadas+=nuevasMonedas;guardarMonedas()}for(let i=0;i<tuneles.length;i++){const t=tuneles[i];t.position.z+=paso;if(t.position.z>18){t.position.z-=3000;t.position.x=desvioCarretera(t.position.z-75)}}
 
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25)*sensibilidadDireccion);
@@ -1132,7 +1132,7 @@ if(persec>5){
  else{
   const acercamiento=Math.max(10,(290-velocidadJugador)/5);
   poli.position.z-=acercamiento*dt;
-  if(poli.position.z<=2){poli.position.z=2;arrestar();}
+  if(poli.position.z<=2){poli.position.z=2;imponerMulta();}
  }
 }}
 else {poli.position.z-=Math.max(18,vel*1.2)*dt;
@@ -1197,7 +1197,7 @@ const dx=moto.position.x-p.x;if(!modoLibreActivo&&vivo&&Math.abs(p.z)<u.L+.5&&Ma
 if(vel>28)chocar();else{if(performance.now()-ultimoGolpe>400){ultimoGolpe=performance.now();golpe(.3,.2)}if(p.z<.3-u.L){p.z=-u.L-1.1;vel*=.3}else moto.position.x=p.x+(dx<0?-1.2:1.2)}}}}
 const rap=vivo?Math.max(0,(vel-14)/38):0;
 for(const l of viento){l.visible=rap>.25;l.scale.z=.5+rap*2}
-$('m').textContent=(dist/1000).toFixed(2)+' km';$('v').textContent=(vivo?vel*5|0:0)+' km/h';
+$('m').textContent=(dist/1000).toFixed(2)+' km';$('v').textContent=(vivo?vel*5|0:0)+' km/h';$('monedasHUD').textContent='🪙 '+monedas.toLocaleString('es-CO');
 $('tur').style.opacity=.4+carga*.2;$('ace').style.opacity='.96';
 const base=C.aspect<1?80:62;C.fov+=(base-C.fov)*Math.min(1,dt*4);C.updateProjectionMatrix();
 const temblor=rap*.04*(Math.random()-.5);
