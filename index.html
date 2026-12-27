@@ -1149,7 +1149,7 @@ peatones.forEach((g,i)=>{const k=estado===2?Math.max(0,Math.min(1,(fase-7.6-i*.4
 g.position.x=d*(-6.4+12.8*k)+(k?0:i*.3);g.position.y=k>0&&k<1?Math.abs(Math.sin(k*40))*.1:0;
 if(!modoLibreActivo&&vivo&&vel>2&&Math.abs(sem.position.z-1.6)<1&&Math.abs(g.position.x-moto.position.x)<.8){chocar();$('msg').textContent='Atropellaste a un peatón. En el semáforo en rojo, frena y déjalos pasar.'}});
 if((!modoLibreActivo||persecucionLibre)&&poli.visible){poli.position.z+=((huida<0?-60:.5)-poli.position.z)*Math.min(1,dt*(huida<0?.8:1.5));
-if(huida>=0){persec+=dt;if(vel>=52&&persec>2.5){huida=-1;decir('¡Escapaste de la policía! ¡Buena aceleración!');if(modoLibreActivo){persecucionLibre=false;botonPersecucion.textContent='🚨 Iniciar persecución';}}
+if(huida>=0){persec+=dt;if(vel*5>=290&&persec>2.5){huida=-1;decir('¡Escapaste de la policía! ¡Buena aceleración!');if(modoLibreActivo){persecucionLibre=false;botonPersecucion.textContent='🚨 Iniciar persecución';}}
 else if(persec>5&&caida<=0)arrestar()}
 else if(poli.position.z<-40){poli.visible=false;if(modoLibreActivo){persecucionLibre=false;botonPersecucion.textContent='🚨 Iniciar persecución'}}}
 // patrulla por el carril: hay que hacerle espacio
