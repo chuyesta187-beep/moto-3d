@@ -36,6 +36,12 @@ jobs:
           cp -r icons www/icons
           cp icons/icon-512.png assets/icon.png
 
+      - name: Ajustar tamaño del icono para Android
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          convert assets/icon.png -filter Lanczos -resize 1024x1024! assets/icon.png
+
       - name: Crear proyecto Android
         run: npx cap add android
 
