@@ -999,7 +999,7 @@ const peatones=['#ff5a8a','#3fa9f5','#ff9a1f'].map(c=>persona(c,-6.5,-1.6,sem));
   if(!aPie)return;
   const cerca=autosEstacionados.filter(a=>!a.userData.tomado).sort((a,b)=>a.position.distanceTo(moto.position)-b.position.distanceTo(moto.position))[0];
   if(!cerca||cerca.position.distanceTo(moto.position)>18){decir('Acércate a un vehículo estacionado.');return}
-  cerca.userData.tomado=true;vehiculoRobado=cerca;vehiculoRobado.position.set(moto.position.x,0,moto.position.z);vehiculoRobado.rotation.y=0;
+  cerca.userData.tomado=true;vehiculoRobado=cerca;vehiculoRobado.visible=true;vehiculoRobado.position.set(moto.position.x,0,moto.position.z);vehiculoRobado.rotation.y=0;
   avatarCalle.visible=false;aPie=false;moto.visible=false;vehiculoRobado.userData.conduciendo=true;
   $('subirMoto').textContent='Bajar del vehículo';$('robarAuto').style.display='none';decir('Vehículo tomado. ¡Conduce por la ciudad!');
  };
@@ -1196,7 +1196,7 @@ paso=vel*dt;dist+=paso*1.5;const nuevasMonedas=Math.floor(dist/100)-monedasGanad
 
 for(const r of ruedas)r.rotation.x-=paso*2.5;
 giro+=(dir-giro)*Math.min(1,dt*(dir?12:25)*sensibilidadDireccion);
-moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*(derrapeActivo?15:13)*dt*Math.min(1,.45+vel/20)));
+moto.position.x=Math.max(-16,Math.min(16,moto.position.x+giro*(derrapeActivo?15:13)*dt*Math.min(1,.45+vel/20)));if(vehiculoRobado&&vehiculoRobado.userData.conduciendo){vehiculoRobado.position.set(moto.position.x,0,moto.position.z);vehiculoRobado.rotation.y=-giro*.35;}
 if(Math.abs(moto.position.x-desvioCarretera(0))>5.55){chocar();$('msg').textContent='¡Te saliste de la carretera! Mantén la moto dentro de los carriles.'}
 moto.rotation.z+=(-giro*(derrapeActivo?.62:.4)-moto.rotation.z)*Math.min(1,dt*10);
 for(let i=0;i<moviles.length;i++){const o=moviles[i];o.position.z+=paso*2.2;while(o.position.z>12)o.position.z-=180;if(i<60)o.position.x=(i%2===0?-2:2)+desvioCarretera(o.position.z);else if(i>=90&&i<110)o.position.x=o.userData.lado*o.userData.separacion+desvioCarretera(o.position.z);else if(i>=110&&i<170)o.position.x=(i<140?-6.4:6.4)+desvioCarretera(o.position.z)};for(const b of ciclistas){b.position.z+=paso*1.05+dt*2.2;if(b.position.z>12)b.position.z=-235-Math.random()*35;b.position.x=b.userData.lado*8.35+desvioCarretera(b.position.z)}
@@ -1283,22 +1283,22 @@ u.izq.visible=lado<0&&enc;u.der.visible=lado>0&&enc;
 const dx=moto.position.x-p.x;if(!modoLibreActivo&&vivo&&Math.abs(p.z)<u.L+.5&&Math.abs(dx)<1.2){
 if(vel>28)chocar();else{if(performance.now()-ultimoGolpe>400){ultimoGolpe=performance.now();golpe(.3,.2)}if(p.z<.3-u.L){p.z=-u.L-1.1;vel*=.3}else moto.position.x=p.x+(dx<0?-1.2:1.2)}}}}
 }
-const rap=vivo?Math.max(0,(vel-14)/38):0;
+const rap=vivo&&!aPie?Math.max(0,(vel-14)/38):0;
 for(const l of viento){l.visible=rap>.25;l.scale.z=.5+rap*2}
-$('m').textContent=(dist/1000).toFixed(2)+' km';$('v').textContent=(vivo?vel*5|0:0)+' km/h';$('monedasHUD').textContent='🪙 '+monedas.toLocaleString('es-CO');
+if(!aPie){$('m').textContent=(dist/1000).toFixed(2)+' km';$('v').textContent=(vivo?vel*5|0:0)+' km/h'}$('monedasHUD').textContent='🪙 '+monedas.toLocaleString('es-CO');
 $('tur').style.opacity=.4+carga*.2;$('ace').style.opacity='.96';
 const base=C.aspect<1?80:62;C.fov+=(base-C.fov)*Math.min(1,dt*4);C.updateProjectionMatrix();
 const temblor=rap*.04*(Math.random()-.5);
 if(arrastreCamara===null)giroCamara*=Math.max(0,1-dt*3.5);
 const vistaX=Math.sin(giroCamara)*12,vistaZ=-7*Math.cos(giroCamara);
-C.position.set(moto.position.x*.8+temblor,3.2-rap*.6+temblor,5.6);C.lookAt(moto.position.x*.8+vistaX,1.2,vistaZ);
+if(!aPie){C.position.set(moto.position.x*.8+temblor,3.2-rap*.6+temblor,5.6+moto.position.z);C.lookAt(moto.position.x*.8+vistaX,1.2,moto.position.z+vistaZ);}
 const picando=vivo&&pic&&vel>3&&pique>0;pique=picando?Math.max(0,pique-.016):pic?pique:Math.min(3,pique+.008);
 $('pic').querySelector('b').textContent=pique<3?'Picar '+Math.ceil(pique)+'s':'Picar';$('pic').style.opacity=pique>0?.9:.4;
 alza+=((picando?.55:0)-alza)*.12;
 if(caida>0)moto.rotation.z=1.4*Math.min(1,(2.2-caida)*5,caida*3);
 moto.rotation.x=alza;moto.position.y=.8*Math.sin(alza);
 mando.position.set(moto.position.x,0,0);mando.rotation.z=moto.rotation.z*.4;
-if(primera){const x=moto.position.x;C.position.set(x+temblor,1.85+temblor,.35);C.lookAt(x+Math.sin(giroCamara)*14,1.45+alza*5,-9*Math.cos(giroCamara))}
+if(primera&&!aPie){const x=moto.position.x;C.position.set(x+temblor,1.85+temblor,moto.position.z+.35);C.lookAt(x+Math.sin(giroCamara)*14,1.45+alza*5,moto.position.z-9*Math.cos(giroCamara))}
 const par=Math.floor(performance.now()/250)%2;sirena.forEach((m,i)=>m.material.color.set(par===i?'#ff2a2a':'#2a6bff'));
 if(sir){sir.g.gain.value=vivo&&!pausado&&(poli.visible||pat.visible)?.07:0;sir.o.frequency.setTargetAtTime(par?960:700,au.currentTime,.05)}
 if(arr){$('tur').style.opacity=.4;escena(dt)}
