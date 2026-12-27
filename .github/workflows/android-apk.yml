@@ -26,17 +26,21 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Instalar Capacitor
+      - name: Instalar Capacitor y generador de iconos
         run: npm install
 
-      - name: Preparar archivos del juego
+      - name: Preparar archivos del juego y el icono original
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html intro-moto.webp manifest.webmanifest sw.js www/
           cp -r icons www/icons
+          cp icons/icon-512.png assets/icon.png
 
       - name: Crear proyecto Android
         run: npx cap add android
+
+      - name: Aplicar icono original de Moto 3D
+        run: npx capacitor-assets generate --android
 
       - name: Sincronizar juego
         run: npx cap sync android
